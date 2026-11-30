@@ -9,8 +9,17 @@ export const metadata: Metadata = {
 	metadataBase: new URL(
 		process.env.NEXT_PUBLIC_SITE_URL ?? "https://tracker.iakovostifas.com",
 	),
-	title: "Apply Tracker",
+	title: {
+		default: "Apply Tracker",
+		template: "%s | Apply Tracker",
+	},
 	description: "Track job applications, interview stages and follow-ups.",
+	// The app is reached from the portfolio, not from search: keep every page
+	// out of search results. Cloudflare also sends X-Robots-Tag (cloudflare/_headers).
+	robots: {
+		index: false,
+		follow: false,
+	},
 	openGraph: {
 		title: "Apply Tracker",
 		description: "See where every job application stands.",

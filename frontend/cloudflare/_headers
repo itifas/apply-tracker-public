@@ -1,0 +1,5 @@
+# Cloudflare static-asset headers for the web demo (copied into out/ by
+# scripts/build-demo.mjs). The demo is reached from the portfolio, not
+# from search, so every response asks search engines not to index it.
+/*
+  X-Robots-Tag: noindex, nofollow

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const work = join(root, ".demo-build");
-const skip = new Set(["node_modules", ".next", "out", ".demo-build"]);
+const skip = new Set(["node_modules", ".next", "out", ".demo-build", "cloudflare"]);
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work);
@@ -42,5 +42,15 @@ if (result.status !== 0) {
 
 rmSync(join(root, "out"), { recursive: true, force: true });
 cpSync(join(work, "out"), join(root, "out"), { recursive: true });
+
+// Cloudflare static-asset rules: X-Robots-Tag on every response and a 301
+// from "/" to /dashboard/. The exported "/" page is only a meta-refresh
+// fallback that the redirect replaces, so it isn't shipped.
+for (const file of ["_headers", "_redirects"]) {
+	cpSync(join(root, "cloudflare", file), join(root, "out", file));
+}
+for (const file of ["index.html", "index.txt"]) {
+	rmSync(join(root, "out", file), { force: true });
+}
 rmSync(work, { recursive: true, force: true });
 console.log("Demo built in frontend/out");

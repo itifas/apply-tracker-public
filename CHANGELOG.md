@@ -4,6 +4,9 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
+- Search engines are asked not to index the web demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
+- "/" now redirects to /dashboard/ with a 301 instead of a meta refresh.
+- Each screen has its own browser tab title, such as "Dashboard | Apply Tracker".
 - "Coming soon" roadworks tape across features that aren't built yet (Email, calendar sync, notifications, reminder defaults, keyboard shortcuts, account). The section underneath is dimmed and can't be used; the stripes drift slowly and stay still with reduced motion.
 - The sidebar stays in view while scrolling long pages.
 - Due follow-up markers sit inside the Follow-ups panel instead of on its border.

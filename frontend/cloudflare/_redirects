@@ -1,0 +1,3 @@
+# Cloudflare static-asset redirects for the web demo (copied into out/ by
+# scripts/build-demo.mjs).
+/ /dashboard/ 301

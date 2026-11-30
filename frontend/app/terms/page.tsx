@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 
-export const metadata: Metadata = { title: "Terms | Apply Tracker" };
+export const metadata: Metadata = { title: "Terms" };
 
 export default function TermsPage() {
 	return (

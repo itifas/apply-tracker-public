@@ -49,3 +49,6 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/.demo-build/
+
+# Wrangler local dev state
+**/.wrangler/
