@@ -40,6 +40,7 @@ const iconButtonClass =
 type ImportSummary = {
 	created: number;
 	skipped: number;
+	duplicates?: number;
 	errors?: Array<{ lineNumber: number; reason: string }>;
 };
 
@@ -284,8 +285,12 @@ export function ApplicationsView() {
 			});
 
 			if (!response.ok) {
+				const failure = (await response.json().catch(() => null)) as {
+					error?: string;
+				} | null;
 				toast.error("Import failed", {
-					description: "Please check your CSV format and try again.",
+					description:
+						failure?.error ?? "Please check your CSV format and try again.",
 				});
 				return;
 			}
@@ -293,7 +298,8 @@ export function ApplicationsView() {
 			const summary = (await response.json()) as ImportSummary;
 			const rowErrors = summary.errors ?? [];
 			const visibleErrors = rowErrors.slice(0, 5);
-			const hasIssues = summary.skipped > 0 || rowErrors.length > 0;
+			const duplicates = summary.duplicates ?? 0;
+			const hasIssues = summary.skipped - duplicates > 0 || rowErrors.length > 0;
 
 			toast[hasIssues ? "warning" : "success"](
 				hasIssues ? "Import completed with issues" : "Import complete",
@@ -303,6 +309,9 @@ export function ApplicationsView() {
 							<div>
 								<p>Created: {summary.created}</p>
 								<p>Skipped: {summary.skipped}</p>
+								{duplicates > 0 && (
+									<p>Already in the tracker: {duplicates}</p>
+								)}
 							</div>
 							{visibleErrors.length > 0 && (
 								<div>

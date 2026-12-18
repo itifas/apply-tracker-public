@@ -117,7 +117,6 @@ Work is grouped into [milestones](https://github.com/itifas/apply-tracker-public
 
 - Email integration and Google/Outlook calendar sync are not built yet; those screens are labelled as in progress.
 - The layout is made for desktop-sized screens; phones come in phase 1.
-- CSV import doesn't handle line breaks inside quoted fields.
 - Calendar export creates all-day events, because reminders have no time of day yet.
 
 ## Contributing, security and privacy
