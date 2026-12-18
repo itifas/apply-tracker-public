@@ -4,6 +4,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
+- CSV import and export round-trip safely in every version (server, web demo, desktop): notes with line breaks, commas and quotes survive, Excel opens exports as UTF-8 (Greek text), values that look like spreadsheet formulas are neutralised, and importing an export again skips the existing applications instead of duplicating them. Rows with mistakes are listed with their line number; imports are limited to 1000 rows / 1 MB.
 - Search engines are asked not to index the web demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
 - "/" now redirects to /dashboard/ with a 301 instead of a meta refresh.
 - Each screen has its own browser tab title, such as "Dashboard | Apply Tracker".
