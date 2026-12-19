@@ -4,7 +4,6 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
-- Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
 - Search engines are asked not to index the web demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
 - "/" now redirects to /dashboard/ with a 301 instead of a meta refresh.
 - Each screen has its own browser tab title, such as "Dashboard | Apply Tracker".
@@ -18,6 +17,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Dashboard motion and interaction polish: route lines draw in once per session within ~450ms, toasts slide in and out, press feedback on buttons, hover only on devices that can hover, tabular numerals where numbers line up.
 - Privacy notice and terms describe the planned optional online version: database storage, consent-based anonymised analysis, and user control over their data.
 - Repository organization: Docker Compose file, changelog, issue and pull request templates, automatic checks, code owners.
+- Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
 
 ## 0.1.2 (23 November 2026)
 
