@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import { AppShell } from "@/components/layout/app-shell";
 import { usePalette } from "@/components/theme-provider";
 import { themePalettes } from "@/lib/theme-palettes";
+import { BackupRestore } from "@/components/settings/backup-restore";
 import {
 	Moon,
 	Sun,
@@ -414,23 +415,7 @@ export default function SettingsPage() {
 							<span className="text-sm font-medium text-primary">Export</span>
 						</button>
 
-						<button
-							onClick={comingSoon("Backup")}
-							className="flex w-full items-center justify-between rounded-lg border border-border p-3 transition-colors hover:bg-surfaceAlt"
-						>
-							<div className="flex items-center gap-3">
-								<Download className="text-textSoft" size={20} />
-								<div className="text-left">
-									<p className="text-sm font-medium text-textMain">
-										Backup data
-									</p>
-									<p className="text-xs text-textSoft">
-										Create a backup of your data
-									</p>
-								</div>
-							</div>
-							<span className="text-sm font-medium text-primary">Backup</span>
-						</button>
+						<BackupRestore />
 
 						<button onClick={comingSoon("Deleting all data")} className="flex w-full items-center justify-between rounded-lg border-2 border-red-200 bg-red-50 p-3 transition-colors hover:bg-red-100 dark:border-red-800 dark:bg-red-950/30 dark:hover:bg-red-900/30">
 							<div className="flex items-center gap-3">
