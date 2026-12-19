@@ -30,7 +30,7 @@ Version **0.1.2**, an early public version. It works for day-to-day tracking on 
 - Three interview steps per application (screen, interview, final). The overall status is worked out from them: Applied, Interviewing, Offer, Rejected, or No reply after 30 days.
 - Dashboard route map, due follow-ups and totals; analytics charts.
 - Follow-up reminders with preset intervals, exported to any calendar as an `.ics` file.
-- CSV import and export, and search across applications.
+- CSV import and export, one-file backup and restore, and search across applications.
 - Light and dark themes with several color palettes.
 
 ## Three ways to run it
