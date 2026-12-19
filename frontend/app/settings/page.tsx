@@ -479,7 +479,7 @@ export default function SettingsPage() {
 								<input
 									id="account-email"
 									type="email"
-									defaultValue="alex@university.edu"
+									defaultValue="alex@example.com"
 									className="w-full rounded-lg border border-border bg-background px-4 py-2 text-textMain focus:outline-none focus:ring-2 focus:ring-primary"
 								/>
 							</div>
