@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 
 type ConfirmationModalProps = {
 	isOpen: boolean;
@@ -10,6 +10,8 @@ type ConfirmationModalProps = {
 	confirmLabel: string;
 	cancelLabel?: string;
 	isLoading?: boolean;
+	/** Keeps the confirm button disabled, e.g. until a word is typed. */
+	confirmDisabled?: boolean;
 	onCancel: () => void;
 	onConfirm: () => void;
 };
@@ -21,9 +23,20 @@ export function ConfirmationModal({
 	confirmLabel,
 	cancelLabel = "Cancel",
 	isLoading = false,
+	confirmDisabled = false,
 	onCancel,
 	onConfirm,
 }: ConfirmationModalProps) {
+	// Escape closes the dialog, like the slide-out menu.
+	useEffect(() => {
+		if (!isOpen || isLoading) return;
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key === "Escape") onCancel();
+		}
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [isOpen, isLoading, onCancel]);
+
 	if (!isOpen) {
 		return null;
 	}
@@ -52,8 +65,8 @@ export function ConfirmationModal({
 					<button
 						type="button"
 						onClick={onConfirm}
-						className="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-medium text-onPrimary transition-colors hover:opacity-90 disabled:opacity-70"
-						disabled={isLoading}
+						className="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-medium text-onPrimary transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+						disabled={isLoading || confirmDisabled}
 					>
 						{isLoading && <Loader2 size={16} className="animate-spin" />}
 						{confirmLabel}
