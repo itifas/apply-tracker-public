@@ -5,6 +5,7 @@ import { ComingSoon, useComingSoon } from "@/components/feedback/in-progress";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { AppShell } from "@/components/layout/app-shell";
+import { DeleteAllData } from "@/components/settings/delete-all-data";
 import { usePalette } from "@/components/theme-provider";
 import { themePalettes } from "@/lib/theme-palettes";
 import {
@@ -16,7 +17,6 @@ import {
 	Mail,
 	Download,
 	Keyboard,
-	Trash2,
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -432,20 +432,7 @@ export default function SettingsPage() {
 							<span className="text-sm font-medium text-primary">Backup</span>
 						</button>
 
-						<button onClick={comingSoon("Deleting all data")} className="flex w-full items-center justify-between rounded-lg border-2 border-red-200 bg-red-50 p-3 transition-colors hover:bg-red-100 dark:border-red-800 dark:bg-red-950/30 dark:hover:bg-red-900/30">
-							<div className="flex items-center gap-3">
-								<Trash2 className="text-red-700 dark:text-red-300" size={20} />
-								<div className="text-left">
-									<p className="text-sm font-medium text-textMain">
-										Delete all data
-									</p>
-									<p className="text-xs text-red-700 dark:text-red-300">
-										Permanently delete all applications
-									</p>
-								</div>
-							</div>
-							<span className="text-sm font-medium text-red-700 dark:text-red-300">Delete</span>
-						</button>
+						<DeleteAllData />
 					</div>
 				</div>
 
