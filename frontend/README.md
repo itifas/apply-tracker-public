@@ -44,7 +44,7 @@ The server routes (`app/api/import/csv`, `app/api/export/csv`) and the browser d
 | `company`, `roleTitle` | required, up to 200 characters |
 | `dateApplied` | required, a date such as `2026-01-15` or a full ISO timestamp |
 | `location`, `contactPerson`, `contactInfo`, `salary`, `source` | optional, up to 200 characters |
-| `applicationLink` | optional, must start with `http://` or `https://` |
+| `applicationLink` | optional web address; `https://` is added when it's missing |
 | `notes` | optional, up to 5000 characters, may span several lines (quoted) |
 | `nextFollowUp` | optional date |
 | `step1Status`, `step2Status`, `step3Status` | `Passed` or `Rejected`; anything else becomes `Pending` |

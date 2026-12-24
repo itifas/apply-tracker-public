@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, Loader2, Lock, User } from "lucide-react";
 import { isDemoMode } from "@/lib/demo/config";
+import { toLocalPath } from "@/lib/links";
 
 export default function LoginPage() {
 	const router = useRouter();
@@ -34,7 +35,7 @@ export default function LoginPage() {
 		}
 
 		const next = new URLSearchParams(window.location.search).get("next");
-		router.replace(next && next.startsWith("/") ? next : "/dashboard");
+		router.replace(toLocalPath(next, window.location.origin));
 		router.refresh();
 	}
 

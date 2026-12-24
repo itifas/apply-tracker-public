@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { toApplicationRecord } from "@/lib/mappers";
 import { computeFinalStatus } from "@/lib/status/status";
 import { getCurrentUserId } from "@/lib/auth/server";
+import { LINK_ERROR, linkToStore } from "@/lib/links";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,11 @@ export async function POST(request: NextRequest) {
 
 	const body = await request.json();
 
+	const applicationLink = linkToStore(body.applicationLink);
+	if (applicationLink === undefined) {
+		return NextResponse.json({ error: LINK_ERROR }, { status: 400 });
+	}
+
 	const dateApplied = new Date(body.dateApplied);
 	const step1Status = (body.step1Status as StepStatus) ?? StepStatus.Pending;
 	const step2Status = (body.step2Status as StepStatus) ?? StepStatus.Pending;
@@ -80,7 +86,7 @@ export async function POST(request: NextRequest) {
 			company: body.company,
 			roleTitle: body.roleTitle,
 			location: body.location || null,
-			applicationLink: body.applicationLink || null,
+			applicationLink,
 			dateApplied,
 			contactPerson: body.contactPerson || null,
 			contactInfo: body.contactInfo || null,

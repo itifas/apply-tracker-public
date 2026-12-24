@@ -3,6 +3,7 @@ import { ReminderType, StepStatus } from "@prisma/client";
 import { addDays } from "date-fns";
 import { normalizeStepStatus } from "@/lib/csv";
 import { planCSVImport } from "@/lib/csv-import";
+import { LINK_ERROR, linkToStore } from "@/lib/links";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { computeFinalStatus } from "@/lib/status/status";
@@ -125,6 +126,11 @@ function createApplication(db: DemoDB, body: Body) {
 		);
 	}
 
+	const applicationLink = linkToStore(body.applicationLink);
+	if (applicationLink === undefined) {
+		return json({ error: LINK_ERROR }, 400);
+	}
+
 	const now = new Date();
 	const application = withFinalStatus({
 		id: createId(),
@@ -132,7 +138,7 @@ function createApplication(db: DemoDB, body: Body) {
 		company,
 		roleTitle,
 		location: optionalString(body.location),
-		applicationLink: optionalString(body.applicationLink),
+		applicationLink,
 		dateApplied,
 		contactPerson: optionalString(body.contactPerson),
 		contactInfo: optionalString(body.contactInfo),
@@ -157,7 +163,6 @@ const textFields = [
 	"company",
 	"roleTitle",
 	"location",
-	"applicationLink",
 	"contactPerson",
 	"contactInfo",
 	"salary",
@@ -169,6 +174,11 @@ function updateApplication(db: DemoDB, id: string, body: Body) {
 	const index = db.applications.findIndex((app) => app.id === id);
 	if (index === -1) {
 		return notFound("Application");
+	}
+
+	const applicationLink = linkToStore(body.applicationLink);
+	if (applicationLink === undefined) {
+		return json({ error: LINK_ERROR }, 400);
 	}
 
 	const existing = db.applications[index];
@@ -185,6 +195,9 @@ function updateApplication(db: DemoDB, id: string, body: Body) {
 		}
 	}
 
+	if (body.applicationLink !== undefined) {
+		updated.applicationLink = applicationLink;
+	}
 	if (body.dateApplied) {
 		updated.dateApplied = validDate(body.dateApplied) ?? existing.dateApplied;
 	}

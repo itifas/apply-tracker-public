@@ -24,6 +24,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Privacy notice and terms describe the planned optional online version: database storage, consent-based anonymised analysis, and user control over their data.
 - Repository organization: Docker Compose file, changelog, issue and pull request templates, automatic checks, code owners.
 - Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
+- Links are safe and complete: a job link without `https://` opens the right site, only web addresses can be saved as links, contact details become an email, phone or web link only when they are one, and signing in never sends you to another site. The desktop app only opens web, email and phone links outside the app.
 
 ## 0.1.2 (23 November 2026)
 

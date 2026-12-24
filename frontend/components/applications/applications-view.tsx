@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/applications/status-badge";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
 import { useToast } from "@/components/feedback/toast";
 import { ApplicationRecord } from "@/types/application";
+import { toWebUrl } from "@/lib/links";
 import { formatDate } from "@/lib/utils/date";
 import {
 	AlertCircle,
@@ -192,6 +193,13 @@ export function ApplicationsView() {
 				},
 			);
 
+			if (response.status === 400) {
+				const body = (await response.json().catch(() => null)) as {
+					error?: string;
+				} | null;
+				setEditError(body?.error ?? "Please check the fields and try again.");
+				return;
+			}
 			if (!response.ok) {
 				throw new Error("Unable to save application.");
 			}
@@ -614,9 +622,9 @@ export function ApplicationsView() {
 									>
 										Open details
 									</Link>
-									{app.applicationLink && (
+									{toWebUrl(app.applicationLink) && (
 										<a
-											href={app.applicationLink}
+											href={toWebUrl(app.applicationLink) ?? undefined}
 											target="_blank"
 											rel="noopener noreferrer"
 											className={neutralButtonClass}
@@ -779,9 +787,9 @@ export function ApplicationsView() {
 											</td>
 											<td className="px-6 py-4">
 												<div className="flex items-center gap-2">
-													{app.applicationLink && (
+													{toWebUrl(app.applicationLink) && (
 														<a
-															href={app.applicationLink}
+															href={toWebUrl(app.applicationLink) ?? undefined}
 															target="_blank"
 															rel="noopener noreferrer"
 															className={iconButtonClass}

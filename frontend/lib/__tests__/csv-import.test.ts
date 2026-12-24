@@ -127,7 +127,7 @@ describe("planCSVImport", () => {
 		expect(plan.summary.errors.map((error) => error.lineNumber)).toEqual([2, 3, 4]);
 		expect(plan.summary.errors[0].reason).toMatch(/company is required/);
 		expect(plan.summary.errors[1].reason).toMatch(/dateApplied is not a valid date/);
-		expect(plan.summary.errors[2].reason).toMatch(/applicationLink must start/);
+		expect(plan.summary.errors[2].reason).toMatch(/applicationLink must be a web address/);
 	});
 
 	it("treats unknown step statuses as Pending", () => {
