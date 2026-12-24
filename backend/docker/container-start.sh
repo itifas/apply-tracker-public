@@ -1,24 +1,13 @@
 #!/bin/sh
+# Starts the server version in production mode. The app was built with the image.
 set -e
+export NODE_ENV=production
 
-echo "Installing dependencies..."
-npm install
+# Checks AUTH_SECRET and SEED_PASSWORD, then applies the migrations.
+npx tsx scripts/prepare-server.ts
 
-echo "Generating Prisma client..."
-npx prisma generate
+# Only fills an empty database; never deletes or overwrites anything.
+npx tsx prisma/seed.ts
 
-echo "Applying migrations..."
-if ! npx prisma migrate deploy; then
-  echo "No migration history found, syncing schema with db push..."
-  npx prisma db push
-fi
-
-echo "Seeding demo data..."
-if ! npx prisma db seed; then
-  echo "Prisma seed failed. Fix the seed or database state before starting the app." >&2
-  exit 1
-fi
-
-echo "Starting Next.js development server..."
-mkdir -p .next/static .next/cache
-npm run dev
+echo "Starting Apply Tracker..."
+exec ./node_modules/.bin/next start

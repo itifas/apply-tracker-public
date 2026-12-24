@@ -30,7 +30,7 @@ Version **0.1.2**, an early public version. It works for day-to-day tracking on 
 - Three interview steps per application (screen, interview, final). The overall status is worked out from them: Applied, Interviewing, Offer, Rejected, or No reply after 30 days.
 - Dashboard route map, due follow-ups and totals; analytics charts.
 - Follow-up reminders with preset intervals, exported to any calendar as an `.ics` file.
-- CSV import and export, and search across applications.
+- CSV import and export, one-file backup and restore, and search across applications.
 - Light and dark themes with several color palettes.
 
 ## Three ways to run it
@@ -78,10 +78,23 @@ npm start
 
 ```sh
 cp backend/config/.env.example backend/config/.env
-docker compose up -d   # http://localhost:3001
+# edit backend/config/.env: set AUTH_SECRET (openssl rand -base64 48) and SEED_PASSWORD
+docker compose up -d --build   # http://localhost:3001
 ```
 
-The seeded login comes from `backend/config/.env` (`SEED_USERNAME` / `SEED_PASSWORD`; the template uses `it` / `change-me-now`). These are for local use only: change them and `AUTH_SECRET` before any real deployment. More commands are in [backend/README.md](backend/README.md).
+There is no default password. The app doesn't start until `AUTH_SECRET` is set to your own random value and, for a new database, `SEED_PASSWORD` to your own password; `docker compose logs app` says what is missing. The first start creates the account `SEED_USERNAME` (`it` unless you change it) and sample applications. Later starts never change your data. More commands are in [backend/README.md](backend/README.md).
+
+**Upgrading an existing install**
+
+> **Back up first, while the app is still running, and don't restart it.** Versions up to 0.1.2 delete all applications and reminders every time the app container starts, including after a reboot.
+
+What changes for you:
+
+- The app needs your own `AUTH_SECRET`. Everyone has to sign in again.
+- The old default password `change-me-now` is public. If you ever used it, change it; editing `SEED_PASSWORD` no longer does that.
+- Without HTTPS, sign-in only works at `http://localhost:3001`, not from other devices, and not in Safari.
+
+**Follow the steps in [Upgrading an existing install](backend/README.md#upgrading-an-existing-install), in that order.** They cover the backup, the update and how to restore.
 
 ## Branches, tags and releases
 
@@ -117,7 +130,6 @@ Work is grouped into [milestones](https://github.com/itifas/apply-tracker-public
 
 - Email integration and Google/Outlook calendar sync are not built yet; those screens are labelled as in progress.
 - The layout is made for desktop-sized screens; phones come in phase 1.
-- CSV import doesn't handle line breaks inside quoted fields.
 - Calendar export creates all-day events, because reminders have no time of day yet.
 
 ## Contributing, security and privacy
