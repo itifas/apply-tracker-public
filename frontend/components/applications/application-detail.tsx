@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { StatusBadge } from "@/components/applications/status-badge";
+import { toContactLink, toWebUrl } from "@/lib/links";
 import { formatDate } from "@/lib/utils/date";
 import { ApplicationRecord } from "@/types/application";
 import {
@@ -193,6 +194,9 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 		return null;
 	}
 
+	const postingUrl = toWebUrl(application.applicationLink);
+	const contactLink = toContactLink(application.contactInfo);
+
 	return (
 		<AppShell>
 			<div className="space-y-6">
@@ -214,9 +218,9 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 							</p>
 							<div className="mt-3 flex flex-wrap items-center gap-2">
 								<StatusBadge status={application.finalStatus} size="md" />
-								{application.applicationLink && (
+								{postingUrl && (
 									<a
-										href={application.applicationLink}
+										href={postingUrl}
 										target="_blank"
 										rel="noopener noreferrer"
 										className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primaryHover"
@@ -458,26 +462,26 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 										<div>
 											<p className="mb-1 text-xs text-textSoft">Contact Info</p>
 											<div className="flex items-center gap-2">
-												{application.contactInfo.includes("@") ? (
-													<>
-														<Mail size={14} className="text-textSoft" />
-														<a
-															href={`mailto:${application.contactInfo}`}
-															className="text-sm font-medium text-primary transition-colors hover:text-primaryHover"
-														>
-															{application.contactInfo}
-														</a>
-													</>
+												{contactLink?.kind === "email" && (
+													<Mail size={14} className="text-textSoft" />
+												)}
+												{contactLink?.kind === "phone" && (
+													<Phone size={14} className="text-textSoft" />
+												)}
+												{contactLink ? (
+													<a
+														href={contactLink.href}
+														{...(contactLink.kind === "web"
+															? { target: "_blank", rel: "noopener noreferrer" }
+															: {})}
+														className="min-w-0 break-words text-sm font-medium text-primary transition-colors hover:text-primaryHover"
+													>
+														{application.contactInfo}
+													</a>
 												) : (
-													<>
-														<Phone size={14} className="text-textSoft" />
-														<a
-															href={`tel:${application.contactInfo}`}
-															className="text-sm font-medium text-primary transition-colors hover:text-primaryHover"
-														>
-															{application.contactInfo}
-														</a>
-													</>
+													<span className="min-w-0 break-words text-sm font-medium text-textMain">
+														{application.contactInfo}
+													</span>
 												)}
 											</div>
 										</div>

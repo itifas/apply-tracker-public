@@ -3,6 +3,7 @@
 import { ComingSoon, useComingSoon } from "@/components/feedback/in-progress";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { AppShell } from "@/components/layout/app-shell";
 import { DeleteAllData } from "@/components/settings/delete-all-data";
@@ -330,12 +331,12 @@ export default function SettingsPage() {
 									<p className="text-xs text-textSoft">Gmail connected</p>
 								</div>
 							</div>
-							<a
+							<Link
 								href="/integrations/email"
 								className="text-sm font-medium text-primary hover:text-primaryHover"
 							>
 								Manage
-							</a>
+							</Link>
 						</div>
 
 						<div className="flex items-center justify-between rounded-lg border border-border bg-background p-4">
@@ -352,12 +353,12 @@ export default function SettingsPage() {
 									</p>
 								</div>
 							</div>
-							<a
+							<Link
 								href="/reminders"
 								className="text-sm font-medium text-primary hover:text-primaryHover"
 							>
 								Manage
-							</a>
+							</Link>
 						</div>
 					</div>
 				</div>

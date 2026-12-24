@@ -1,5 +1,6 @@
 import type { StepStatus } from "@prisma/client";
 import { z } from "zod";
+import { linkToStore } from "@/lib/links";
 import { normalizeStepStatus, parseRFC4180CSV, type CSVRowError } from "@/lib/csv";
 
 // Turns pasted CSV text into validated applications. Shared by the server
@@ -50,12 +51,12 @@ const importRowSchema = z.object({
 	applicationLink: z
 		.string()
 		.max(2000, "must be at most 2000 characters")
-		.refine(
-			(value) => value === "" || /^https?:\/\/\S+$/i.test(value),
-			"must start with http:// or https://",
-		)
 		.optional()
-		.transform((value) => (value ? value : null)),
+		.refine(
+			(value) => linkToStore(value) !== undefined,
+			"must be a web address, such as https://example.com/job",
+		)
+		.transform((value) => linkToStore(value) ?? null),
 	contactPerson: optionalText(SHORT),
 	contactInfo: optionalText(SHORT),
 	salary: optionalText(SHORT),

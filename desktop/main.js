@@ -37,6 +37,21 @@ function registerAppProtocol() {
 	});
 }
 
+// Job links come from what people type or import, so only web, email and
+// phone links may leave the app. Anything else (file:, ms-settings:, ...) could
+// start another program.
+const EXTERNAL_PROTOCOLS = new Set(["https:", "http:", "mailto:", "tel:"]);
+
+function openExternalLink(url) {
+	try {
+		if (EXTERNAL_PROTOCOLS.has(new URL(url).protocol)) {
+			shell.openExternal(url);
+		}
+	} catch {
+		// Not a valid address: ignore the click.
+	}
+}
+
 function createWindow() {
 	const win = new BrowserWindow({
 		width: 1400,
@@ -51,14 +66,14 @@ function createWindow() {
 	// Open external links (job postings) in the default browser.
 	win.webContents.setWindowOpenHandler(({ url }) => {
 		if (!url.startsWith(`${SCHEME}://`)) {
-			shell.openExternal(url);
+			openExternalLink(url);
 		}
 		return { action: "deny" };
 	});
 	win.webContents.on("will-navigate", (event, url) => {
 		if (!url.startsWith(`${SCHEME}://`)) {
 			event.preventDefault();
-			shell.openExternal(url);
+			openExternalLink(url);
 		}
 	});
 
