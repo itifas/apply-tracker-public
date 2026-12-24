@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
+import { focusableIn, wrapFocus } from "@/lib/focus";
 
 const navItems = [
 	{ href: "/dashboard", label: "Dashboard" },
@@ -76,6 +77,17 @@ export function Sidebar({
 		function onKeyDown(event: KeyboardEvent) {
 			if (event.key === "Escape") {
 				onClose?.();
+			}
+			if (event.key === "Tab" && panel) {
+				const target = wrapFocus(
+					focusableIn(panel),
+					document.activeElement as HTMLElement | null,
+					event.shiftKey,
+				);
+				if (target) {
+					event.preventDefault();
+					target.focus();
+				}
 			}
 		}
 		document.addEventListener("keydown", onKeyDown);

@@ -8,6 +8,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
+import { Dialog } from "@/components/feedback/dialog";
 import { useToast } from "@/components/feedback/toast";
 import { ApplicationRecord } from "@/types/application";
 import { toWebUrl } from "@/lib/links";
@@ -847,213 +848,210 @@ export function ApplicationsView() {
 				)}
 
 				{editingApplication && editForm && (
-					<div
-						className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
-						role="dialog"
-						aria-modal="true"
-						aria-labelledby="edit-application-title"
+					<Dialog
+						labelledBy="edit-application-title"
+						onClose={closeEditApplication}
+						busy={isEditSaving}
+						className={`${shellPanelClass} max-h-[90vh] w-full max-w-4xl overflow-hidden`}
 					>
-						<div
-							className={`${shellPanelClass} max-h-[90vh] w-full max-w-4xl overflow-hidden`}
+						<div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
+							<div>
+								<p className="text-xs font-medium uppercase tracking-wide text-textSoft">
+									Edit application
+								</p>
+								<h2
+									id="edit-application-title"
+									className="mt-1 text-lg font-semibold text-textMain"
+								>
+									{editingApplication.company}
+								</h2>
+								<p className="text-sm text-textSoft">
+									{editingApplication.roleTitle}
+								</p>
+							</div>
+							<button
+								type="button"
+								onClick={closeEditApplication}
+								className="rounded-lg p-1 text-textSoft transition-colors hover:bg-surfaceAlt hover:text-textMain"
+								disabled={isEditSaving}
+								aria-label="Close edit application"
+							>
+								<X size={18} />
+							</button>
+						</div>
+						<form
+							onSubmit={saveEditedApplication}
+							className="max-h-[calc(90vh-6rem)] overflow-y-auto p-5 sm:p-6"
 						>
-							<div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
-								<div>
-									<p className="text-xs font-medium uppercase tracking-wide text-textSoft">
-										Edit application
-									</p>
-									<h2
-										id="edit-application-title"
-										className="mt-1 text-lg font-semibold text-textMain"
-									>
-										{editingApplication.company}
-									</h2>
-									<p className="text-sm text-textSoft">
-										{editingApplication.roleTitle}
-									</p>
+							{editError && (
+								<div className="mb-4 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
+									{editError}
 								</div>
+							)}
+							<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Company
+									</span>
+									<input
+										data-initial-focus
+										value={editForm.company}
+										onChange={(event) =>
+											updateEditForm("company", event.target.value)
+										}
+										required
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Role title
+									</span>
+									<input
+										value={editForm.roleTitle}
+										onChange={(event) =>
+											updateEditForm("roleTitle", event.target.value)
+										}
+										required
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Location
+									</span>
+									<input
+										value={editForm.location}
+										onChange={(event) =>
+											updateEditForm("location", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Application link
+									</span>
+									<input
+										value={editForm.applicationLink}
+										onChange={(event) =>
+											updateEditForm("applicationLink", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Date applied
+									</span>
+									<input
+										type="date"
+										value={editForm.dateApplied}
+										onChange={(event) =>
+											updateEditForm("dateApplied", event.target.value)
+										}
+										required
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Contact person
+									</span>
+									<input
+										value={editForm.contactPerson}
+										onChange={(event) =>
+											updateEditForm("contactPerson", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Contact info
+									</span>
+									<input
+										value={editForm.contactInfo}
+										onChange={(event) =>
+											updateEditForm("contactInfo", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Salary
+									</span>
+									<input
+										value={editForm.salary}
+										onChange={(event) =>
+											updateEditForm("salary", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Source
+									</span>
+									<input
+										value={editForm.source}
+										onChange={(event) =>
+											updateEditForm("source", event.target.value)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1 md:col-span-2">
+									<span className="block text-xs font-medium text-textSoft">
+										Notes
+									</span>
+									<textarea
+										value={editForm.notes}
+										onChange={(event) =>
+											updateEditForm("notes", event.target.value)
+										}
+										rows={4}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+							</div>
+							<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
 								<button
 									type="button"
 									onClick={closeEditApplication}
-									className="rounded-lg p-1 text-textSoft transition-colors hover:bg-surfaceAlt hover:text-textMain"
+									className={neutralButtonClass}
 									disabled={isEditSaving}
-									aria-label="Close edit application"
 								>
-									<X size={18} />
+									Cancel
+								</button>
+								<button
+									type="submit"
+									className={`${primaryButtonClass} ${isEditSaving ? "opacity-70" : ""}`}
+									disabled={isEditSaving}
+								>
+									{isEditSaving ? (
+										<>
+											<Loader2 size={16} className="animate-spin" />
+											Saving...
+										</>
+									) : (
+										"Save changes"
+									)}
 								</button>
 							</div>
-							<form
-								onSubmit={saveEditedApplication}
-								className="max-h-[calc(90vh-6rem)] overflow-y-auto p-5 sm:p-6"
-							>
-								{editError && (
-									<div className="mb-4 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
-										{editError}
-									</div>
-								)}
-								<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Company
-										</span>
-										<input
-											value={editForm.company}
-											onChange={(event) =>
-												updateEditForm("company", event.target.value)
-											}
-											required
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Role title
-										</span>
-										<input
-											value={editForm.roleTitle}
-											onChange={(event) =>
-												updateEditForm("roleTitle", event.target.value)
-											}
-											required
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Location
-										</span>
-										<input
-											value={editForm.location}
-											onChange={(event) =>
-												updateEditForm("location", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Application link
-										</span>
-										<input
-											value={editForm.applicationLink}
-											onChange={(event) =>
-												updateEditForm("applicationLink", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Date applied
-										</span>
-										<input
-											type="date"
-											value={editForm.dateApplied}
-											onChange={(event) =>
-												updateEditForm("dateApplied", event.target.value)
-											}
-											required
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Contact person
-										</span>
-										<input
-											value={editForm.contactPerson}
-											onChange={(event) =>
-												updateEditForm("contactPerson", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Contact info
-										</span>
-										<input
-											value={editForm.contactInfo}
-											onChange={(event) =>
-												updateEditForm("contactInfo", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Salary
-										</span>
-										<input
-											value={editForm.salary}
-											onChange={(event) =>
-												updateEditForm("salary", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Source
-										</span>
-										<input
-											value={editForm.source}
-											onChange={(event) =>
-												updateEditForm("source", event.target.value)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1 md:col-span-2">
-										<span className="block text-xs font-medium text-textSoft">
-											Notes
-										</span>
-										<textarea
-											value={editForm.notes}
-											onChange={(event) =>
-												updateEditForm("notes", event.target.value)
-											}
-											rows={4}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-								</div>
-								<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
-									<button
-										type="button"
-										onClick={closeEditApplication}
-										className={neutralButtonClass}
-										disabled={isEditSaving}
-									>
-										Cancel
-									</button>
-									<button
-										type="submit"
-										className={`${primaryButtonClass} ${isEditSaving ? "opacity-70" : ""}`}
-										disabled={isEditSaving}
-									>
-										{isEditSaving ? (
-											<>
-												<Loader2 size={16} className="animate-spin" />
-												Saving...
-											</>
-										) : (
-											"Save changes"
-										)}
-									</button>
-								</div>
-							</form>
-						</div>
-					</div>
+						</form>
+					</Dialog>
 				)}
 
 				<ConfirmationModal
