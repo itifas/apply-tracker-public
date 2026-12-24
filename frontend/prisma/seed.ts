@@ -59,10 +59,10 @@ async function createSampleData(tx: Prisma.TransactionClient, userId: string) {
 
 	await tx.emailConnection.createMany({
 		data: [
-			{ provider: "Gmail", accountEmail: "you@gmail.com", syncEnabled: false },
+			{ provider: "Gmail", accountEmail: "you@example.com", syncEnabled: false },
 			{
 				provider: "Outlook",
-				accountEmail: "you@outlook.com",
+				accountEmail: "you@example.com",
 				syncEnabled: false,
 			},
 		],

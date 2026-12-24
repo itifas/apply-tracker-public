@@ -112,7 +112,7 @@ export default function EmailIntegrationPage() {
 										Account
 									</span>
 									<span className="font-medium text-gray-900 dark:text-gray-100">
-										alex@university.edu
+										alex@example.com
 									</span>
 								</div>
 								<div className="flex items-center justify-between">
