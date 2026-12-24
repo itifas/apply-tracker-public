@@ -1,7 +1,8 @@
 import type { Application, Reminder } from "@prisma/client";
 import { ReminderType, StepStatus } from "@prisma/client";
 import { addDays } from "date-fns";
-import { normalizeStepStatus, parseRFC4180CSV } from "@/lib/csv";
+import { normalizeStepStatus } from "@/lib/csv";
+import { planCSVImport } from "@/lib/csv-import";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { computeFinalStatus } from "@/lib/status/status";
@@ -315,67 +316,28 @@ function updateReminder(db: DemoDB, id: string, body: Body, complete: boolean) {
 }
 
 function importCSV(db: DemoDB, body: Body) {
-	const parsed = parseRFC4180CSV(String(body.csvData ?? ""));
-	const summary = { created: 0, skipped: 0, errors: [...parsed.errors] };
+	const plan = planCSVImport(String(body.csvData ?? ""), db.applications);
+	if (!plan.ok) {
+		return json({ error: plan.error }, 413);
+	}
 
-	parsed.rows.forEach((row, index) => {
-		const lineNumber = index + 2;
-		const dateApplied = validDate(row.dateApplied);
-		if (!row.company || !row.roleTitle || !row.dateApplied) {
-			summary.skipped += 1;
-			summary.errors.push({
-				lineNumber,
-				reason:
-					"Missing required fields: company, roleTitle, and/or dateApplied",
-			});
-			return;
-		}
-		if (!dateApplied) {
-			summary.skipped += 1;
-			summary.errors.push({
-				lineNumber,
-				reason: `Invalid dateApplied: "${row.dateApplied}" is not a valid date`,
-			});
-			return;
-		}
-		if (row.nextFollowUp && !validDate(row.nextFollowUp)) {
-			summary.skipped += 1;
-			summary.errors.push({
-				lineNumber,
-				reason: `Invalid nextFollowUp: "${row.nextFollowUp}" is not a valid date`,
-			});
-			return;
-		}
-
-		const now = new Date();
+	const now = new Date();
+	for (const { application } of plan.applications) {
 		db.applications.push(
 			withFinalStatus({
+				...application,
 				id: createId(),
 				userId: DEMO_USER_ID,
-				company: row.company,
-				roleTitle: row.roleTitle,
-				location: row.location || null,
-				applicationLink: row.applicationLink || null,
-				dateApplied,
-				contactPerson: row.contactPerson || null,
-				contactInfo: row.contactInfo || null,
-				salary: row.salary || null,
-				step1Status: normalizeStepStatus(row.step1Status),
-				step2Status: normalizeStepStatus(row.step2Status),
-				step3Status: normalizeStepStatus(row.step3Status),
 				finalStatus: "Applied",
-				nextFollowUp: row.nextFollowUp ? validDate(row.nextFollowUp) : null,
-				notes: row.notes || null,
-				source: row.source || null,
 				createdAt: now,
 				updatedAt: now,
 			}),
 		);
-		summary.created += 1;
-	});
+		plan.summary.created += 1;
+	}
 
 	saveDB(db);
-	return json(summary);
+	return json(plan.summary);
 }
 
 // Settings > Delete all data. Leaves an empty tracker; the demo banner's
@@ -462,7 +424,7 @@ export async function handleDemoRequest(
 				);
 				return file(
 					buildApplicationsCSV(apps),
-					"text/csv",
+					"text/csv; charset=utf-8",
 					"applications-export.csv",
 				);
 			}

@@ -1,15 +1,9 @@
 import { Application, FinalStatus, ReminderType } from "@prisma/client";
 import { format } from "date-fns";
-import { getDaysSinceApply } from "@/lib/status/status";
+import { toCSV, UTF8_BOM } from "@/lib/csv";
+import { computeFinalStatus, getDaysSinceApply } from "@/lib/status/status";
 
 // Shared by the API routes and the browser demo so both return the same data.
-
-function escapeCSVField(value: string): string {
-	if (/[",\r\n]/.test(value)) {
-		return `"${value.replace(/"/g, '""')}"`;
-	}
-	return value;
-}
 
 const csvHeaders = [
 	"id",
@@ -33,34 +27,34 @@ const csvHeaders = [
 	"updatedAt",
 ];
 
+// RFC 4180 CSV with CRLF line endings and a UTF-8 byte order mark, so Excel
+// shows Greek and other non-Latin text correctly. Cells that a spreadsheet
+// would run as a formula get a leading apostrophe (see lib/csv.ts).
 export function buildApplicationsCSV(applications: Application[]): string {
-	const rows = applications.map((app) =>
-		[
-			app.id,
-			app.company,
-			app.roleTitle,
-			app.location ?? "",
-			app.applicationLink ?? "",
-			app.dateApplied.toISOString(),
-			getDaysSinceApply(app.dateApplied).toString(),
-			app.contactPerson ?? "",
-			app.contactInfo ?? "",
-			app.salary ?? "",
-			app.step1Status,
-			app.step2Status,
-			app.step3Status,
-			app.finalStatus,
-			app.nextFollowUp?.toISOString() ?? "",
-			app.notes ?? "",
-			app.source ?? "",
-			app.createdAt.toISOString(),
-			app.updatedAt.toISOString(),
-		]
-			.map(escapeCSVField)
-			.join(","),
-	);
+	const rows = applications.map((app) => [
+		app.id,
+		app.company,
+		app.roleTitle,
+		app.location ?? "",
+		app.applicationLink ?? "",
+		app.dateApplied.toISOString(),
+		getDaysSinceApply(app.dateApplied).toString(),
+		app.contactPerson ?? "",
+		app.contactInfo ?? "",
+		app.salary ?? "",
+		app.step1Status,
+		app.step2Status,
+		app.step3Status,
+		// Worked out again so it matches today's daysSinceApply (Applied -> No reply).
+		computeFinalStatus(app),
+		app.nextFollowUp?.toISOString() ?? "",
+		app.notes ?? "",
+		app.source ?? "",
+		app.createdAt.toISOString(),
+		app.updatedAt.toISOString(),
+	]);
 
-	return [csvHeaders.map(escapeCSVField).join(","), ...rows].join("\n");
+	return UTF8_BOM + toCSV(csvHeaders, rows);
 }
 
 type UpcomingReminder = {
