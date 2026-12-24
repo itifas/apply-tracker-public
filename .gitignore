@@ -52,3 +52,6 @@ Thumbs.db
 
 # Wrangler local dev state
 **/.wrangler/
+
+# Database backups (backend/README.md)
+*.dump

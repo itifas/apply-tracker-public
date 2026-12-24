@@ -41,33 +41,35 @@ On an empty database, the first start creates the account and sample application
 
 ## Back up and restore
 
-Back up, with the stack running:
+Use a Linux or macOS terminal, or PowerShell on Windows, not `cmd`. Run the commands one at a time and stop at the first error.
+
+Back up, with the database running:
 
 ```sh
-docker compose exec db sh -c 'pg_dump -U $POSTGRES_USER -Fc -f /tmp/backup.dump $POSTGRES_DB'
+docker compose exec db sh -c 'rm -f /tmp/backup.dump /tmp/check.dump && pg_dump -U $POSTGRES_USER -Fc -f /tmp/backup.dump $POSTGRES_DB'
 docker compose cp db:/tmp/backup.dump ./apply-tracker-backup.dump
-docker compose exec db pg_restore --list /tmp/backup.dump
-docker compose exec db rm /tmp/backup.dump
+docker compose cp ./apply-tracker-backup.dump db:/tmp/check.dump
+docker compose exec db sh -c 'cmp /tmp/backup.dump /tmp/check.dump && pg_restore -f /dev/null /tmp/check.dump && pg_restore --list /tmp/check.dump | grep TABLE.DATA.public.Application && rm /tmp/backup.dump /tmp/check.dump && echo Backup complete'
 ```
 
-The third command should list `TABLE DATA public Application`; if it doesn't, the backup isn't usable. Keep the file outside this folder, and don't share it: it holds your data and password hashes.
+The last command compares your copy with the original and reads all of it. You only have a backup if it prints `Backup complete`; otherwise don't use the file and don't continue with an upgrade. Move the file out of this folder, so that the next backup doesn't overwrite it, and don't share it: it holds your data and password hashes.
 
-Restore. This deletes everything that is in the database now and puts the backup in its place. Copy `apply-tracker-backup.dump` back into this folder first:
+Restore. This deletes everything that is in the database now and puts the backup in its place. If you may still need the current data, back it up first and move that file away. Then copy the backup you want to restore into this folder as `apply-tracker-backup.dump`:
 
 ```sh
 docker compose stop app
 docker compose exec db rm -f /tmp/restore.dump
 docker compose cp ./apply-tracker-backup.dump db:/tmp/restore.dump
-docker compose exec db sh -c 'pg_restore -f /dev/null /tmp/restore.dump && dropdb -U $POSTGRES_USER --if-exists --force $POSTGRES_DB && createdb -U $POSTGRES_USER $POSTGRES_DB && pg_restore -U $POSTGRES_USER -d $POSTGRES_DB --single-transaction /tmp/restore.dump && rm /tmp/restore.dump && echo Restored'
+docker compose exec db sh -c 'pg_restore --list /tmp/restore.dump | grep TABLE.DATA.public.Application && dropdb -U $POSTGRES_USER --if-exists restore_check && createdb -U $POSTGRES_USER restore_check && pg_restore -U $POSTGRES_USER -d restore_check --no-owner --single-transaction /tmp/restore.dump && dropdb -U $POSTGRES_USER --if-exists --force $POSTGRES_DB && createdb -U $POSTGRES_USER -T restore_check $POSTGRES_DB && dropdb -U $POSTGRES_USER restore_check && rm /tmp/restore.dump && echo Restored'
 ```
 
-It reads the whole backup first and stops before deleting anything if the file is missing or damaged. When it prints `Restored`, start the app with `docker compose up -d`. If it doesn't, leave the app stopped.
+It first restores the backup into a separate database, `restore_check`, and only replaces the current one when that has worked. When it prints `Restored`, start the app with `docker compose up -d`. If it doesn't, leave the app stopped and keep your backup file: fix the error it shows and run all four commands again, which is safe to repeat.
 
 Only start the app again with this version or a newer one. Older versions delete the restored applications. The passwords are the ones from the backup too: if it is from before you replaced the old default password, change it again.
 
 ## Change a password
 
-The app has no screen for this yet. For the account `it`:
+The app has no screen for this yet. Use a Linux or macOS terminal, or PowerShell, not `cmd`: it would make the quotes part of the password. For the account `it`:
 
 ```sh
 docker compose run --rm -e NEW_PASSWORD='your new password' app npm run user:set-password -- it
@@ -79,7 +81,7 @@ It changes only that password. Changing `SEED_PASSWORD` has no effect on an exis
 
 > **Versions up to 0.1.2 delete all applications and reminders, and reset the password, every time the app container starts.** Don't restart the app, Docker or the computer before you have a backup. If the app is already stopped, don't start it: run `docker compose up -d db` to start only the database, then back up.
 
-1. **Back up** the running stack with the commands [above](#back-up-and-restore), before you change anything else.
+1. **Back up** the running stack with the commands [above](#back-up-and-restore), before you change anything else. Continue only after it printed `Backup complete`.
 2. **Stop the app** and get the new version:
 
    ```sh
