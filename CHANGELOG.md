@@ -4,6 +4,10 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
+- CSV import and export round-trip safely in every version (server, web demo, desktop): notes with line breaks, commas and quotes survive, Excel opens exports as UTF-8 (Greek text), values that look like spreadsheet formulas are neutralised, and importing an export again skips the existing applications instead of duplicating them. Rows with mistakes are listed with their line number; imports are limited to 1000 rows / 1 MB.
+- **Server version, back up before upgrading:** restarting no longer deletes your applications and reminders or resets your password. Sample data is only added to an empty database. Steps: [Upgrading an existing install](backend/README.md#upgrading-an-existing-install).
+- Server version: there is no default password or secret any more. The app refuses to start without your own `AUTH_SECRET`, and without `SEED_PASSWORD` when it creates the first account. `npm run user:set-password` changes a password.
+- Server version: runs as a production build, so the login cookie needs HTTPS or `http://localhost`. A failed database migration now stops the start instead of falling back to `prisma db push`.
 - Search engines are asked not to index the web demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
 - "/" now redirects to /dashboard/ with a 301 instead of a meta refresh.
 - Each screen has its own browser tab title, such as "Dashboard | Apply Tracker".
@@ -18,6 +22,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Settings → Back up downloads one file with every application, note and follow-up (including completed ones); Restore from backup checks the whole file first, shows what's in it, and replaces the tracker only after you confirm. Works the same in the server version (only your own data), web demo and desktop app.
 - Privacy notice and terms describe the planned optional online version: database storage, consent-based anonymised analysis, and user control over their data.
 - Repository organization: Docker Compose file, changelog, issue and pull request templates, automatic checks, code owners.
+- Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
 
 ## 0.1.2 (23 November 2026)
 

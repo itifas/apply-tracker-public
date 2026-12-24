@@ -1,0 +1,9 @@
+# Keeps local secrets, builds and node_modules out of the server image.
+.git
+**/node_modules
+**/.next
+**/.demo-build
+**/out
+**/.env
+**/.env.*
+desktop
