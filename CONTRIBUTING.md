@@ -30,6 +30,7 @@ Work on a branch named after the change, for example `fix/phone-layout` or `feat
 cd frontend
 npm run lint
 npx tsc --noEmit
+npm test
 npm run build:demo
 ```
 

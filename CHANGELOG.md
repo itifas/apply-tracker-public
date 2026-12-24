@@ -4,6 +4,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
+- CSV import and export round-trip safely in every version (server, web demo, desktop): notes with line breaks, commas and quotes survive, Excel opens exports as UTF-8 (Greek text), values that look like spreadsheet formulas are neutralised, and importing an export again skips the existing applications instead of duplicating them. Rows with mistakes are listed with their line number; imports are limited to 1000 rows / 1 MB.
 - **Server version, back up before upgrading:** restarting no longer deletes your applications and reminders or resets your password. Sample data is only added to an empty database. Steps: [Upgrading an existing install](backend/README.md#upgrading-an-existing-install).
 - Server version: there is no default password or secret any more. The app refuses to start without your own `AUTH_SECRET`, and without `SEED_PASSWORD` when it creates the first account. `npm run user:set-password` changes a password.
 - Server version: runs as a production build, so the login cookie needs HTTPS or `http://localhost`. A failed database migration now stops the start instead of falling back to `prisma db push`.
