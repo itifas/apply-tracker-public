@@ -4,6 +4,7 @@ import { ComingSoon, InProgressBadge, useComingSoon } from "@/components/feedbac
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { format, parseISO, isPast, isToday, isTomorrow } from "date-fns";
+import { Dialog } from "@/components/feedback/dialog";
 import { AppShell } from "@/components/layout/app-shell";
 import {
 	Bell,
@@ -69,6 +70,76 @@ const reminderThemeMap = {
 		button: "hover:bg-surfaceAlt text-info",
 	},
 } as const;
+
+// Outside the page component, so a card isn't rebuilt (and doesn't lose the
+// keyboard focus) on every change.
+function ReminderCard({
+	item,
+	color,
+	label,
+	onEdit,
+	onToggle,
+}: {
+	item: ReminderItem;
+	color: keyof typeof reminderThemeMap;
+	label?: string;
+	onEdit: (item: ReminderItem) => void;
+	onToggle: (item: ReminderItem) => void;
+}) {
+	const d = parseISO(item.reminderDate);
+	const theme = reminderThemeMap[color];
+
+	return (
+		<div
+			className={`flex flex-col gap-4 rounded-2xl border border-border border-l-4 bg-card p-4 shadow-sm ${theme.card}`}
+		>
+			<div className="flex items-start justify-between gap-4">
+				<div className="flex items-center gap-4">
+					<div
+						className={`flex h-12 w-12 flex-col items-center justify-center rounded-xl ${theme.accent}`}
+					>
+						<p className="text-lg font-semibold">{format(d, "d")}</p>
+						<p className="text-xs font-medium">{format(d, "MMM")}</p>
+					</div>
+					<div className="flex-1">
+						<p className="font-medium text-textMain">{item.company}</p>
+						<p className="text-sm text-textSoft">{item.roleTitle}</p>
+						<div className="mt-1 flex flex-wrap items-center gap-2">
+							<span className="text-xs text-textSoft">
+								{item.reminderType}
+							</span>
+							{label && (
+								<span className={`text-xs font-medium ${theme.label}`}>
+									{label}
+								</span>
+							)}
+						</div>
+					</div>
+				</div>
+				<div className="flex items-center gap-2 self-start sm:self-center">
+					<button
+						onClick={() => onEdit(item)}
+						className={`rounded-lg p-2 transition-colors ${theme.button}`}
+						aria-label={`Edit reminder for ${item.company}`}
+					>
+						<Pencil size={18} className={theme.label} />
+					</button>
+					<button
+						onClick={() => onToggle(item)}
+						className={`rounded-lg p-2 transition-colors ${theme.button}`}
+						aria-label={
+							item.completed
+								? "Mark reminder as incomplete"
+								: "Mark reminder as complete"
+						}
+					>
+						<Bell size={18} className={theme.label} />
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}
 
 export default function RemindersPage() {
 	const comingSoon = useComingSoon();
@@ -247,72 +318,6 @@ export default function RemindersPage() {
 		[active],
 	);
 
-	function ReminderCard({
-		item,
-		color,
-		label,
-		onEdit,
-	}: {
-		item: ReminderItem;
-		color: keyof typeof reminderThemeMap;
-		label?: string;
-		onEdit: (item: ReminderItem) => void;
-	}) {
-		const d = parseISO(item.reminderDate);
-		const theme = reminderThemeMap[color];
-
-		return (
-			<div
-				className={`flex flex-col gap-4 rounded-2xl border border-border border-l-4 bg-card p-4 shadow-sm ${theme.card}`}
-			>
-				<div className="flex items-start justify-between gap-4">
-					<div className="flex items-center gap-4">
-						<div
-							className={`flex h-12 w-12 flex-col items-center justify-center rounded-xl ${theme.accent}`}
-						>
-							<p className="text-lg font-semibold">{format(d, "d")}</p>
-							<p className="text-xs font-medium">{format(d, "MMM")}</p>
-						</div>
-						<div className="flex-1">
-							<p className="font-medium text-textMain">{item.company}</p>
-							<p className="text-sm text-textSoft">{item.roleTitle}</p>
-							<div className="mt-1 flex flex-wrap items-center gap-2">
-								<span className="text-xs text-textSoft">
-									{item.reminderType}
-								</span>
-								{label && (
-									<span className={`text-xs font-medium ${theme.label}`}>
-										{label}
-									</span>
-								)}
-							</div>
-						</div>
-					</div>
-					<div className="flex items-center gap-2 self-start sm:self-center">
-						<button
-							onClick={() => onEdit(item)}
-							className={`rounded-lg p-2 transition-colors ${theme.button}`}
-							aria-label={`Edit reminder for ${item.company}`}
-						>
-							<Pencil size={18} className={theme.label} />
-						</button>
-						<button
-							onClick={() => toggleReminder(item.id, item.completed)}
-							className={`rounded-lg p-2 transition-colors ${theme.button}`}
-							aria-label={
-								item.completed
-									? "Mark reminder as incomplete"
-									: "Mark reminder as complete"
-							}
-						>
-							<Bell size={18} className={theme.label} />
-						</button>
-					</div>
-				</div>
-			</div>
-		);
-	}
-
 	return (
 		<AppShell>
 			<div className="space-y-6">
@@ -375,6 +380,7 @@ export default function RemindersPage() {
 							</div>
 							<button
 								onClick={() => setShowCreate(false)}
+								aria-label="Close add follow-up"
 								className="rounded-lg p-1 text-textSoft transition-colors hover:bg-surfaceAlt hover:text-textMain"
 							>
 								<X size={18} />
@@ -456,6 +462,7 @@ export default function RemindersPage() {
 											color="red"
 											label="Overdue"
 											onEdit={openEditReminder}
+											onToggle={(item) => toggleReminder(item.id, item.completed)}
 										/>
 									))}
 								</div>
@@ -478,6 +485,7 @@ export default function RemindersPage() {
 											color="amber"
 											label="Due today"
 											onEdit={openEditReminder}
+											onToggle={(item) => toggleReminder(item.id, item.completed)}
 										/>
 									))}
 								</div>
@@ -499,6 +507,7 @@ export default function RemindersPage() {
 											item={reminder}
 											color="blue"
 											onEdit={openEditReminder}
+											onToggle={(item) => toggleReminder(item.id, item.completed)}
 										/>
 									))}
 								</div>
@@ -718,114 +727,120 @@ export default function RemindersPage() {
 				</div>
 
 				{editingReminder && (
-					<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center">
-						<div
-							className={`${shellPanelClass} max-h-[90vh] w-full max-w-2xl overflow-hidden`}
-						>
-							<div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
-								<div>
-									<p className="text-xs font-medium uppercase tracking-wide text-textSoft">
-										Edit reminder
-									</p>
-									<h2 className="mt-1 text-lg font-semibold text-textMain">
-										{editingReminder.company}
-									</h2>
-									<p className="text-sm text-textSoft">
-										{editingReminder.roleTitle}
-									</p>
+					<Dialog
+						labelledBy="edit-reminder-title"
+						onClose={closeEditReminder}
+						busy={isEditSaving}
+						className={`${shellPanelClass} max-h-[90vh] w-full max-w-2xl overflow-hidden`}
+					>
+						<div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
+							<div>
+								<p className="text-xs font-medium uppercase tracking-wide text-textSoft">
+									Edit reminder
+								</p>
+								<h2
+									id="edit-reminder-title"
+									className="mt-1 text-lg font-semibold text-textMain"
+								>
+									{editingReminder.company}
+								</h2>
+								<p className="text-sm text-textSoft">
+									{editingReminder.roleTitle}
+								</p>
+							</div>
+							<button
+								onClick={closeEditReminder}
+								aria-label="Close edit follow-up"
+								className="rounded-lg p-1 text-textSoft transition-colors hover:bg-surfaceAlt hover:text-textMain"
+								disabled={isEditSaving}
+							>
+								<X size={18} />
+							</button>
+						</div>
+						<div className="max-h-[calc(90vh-6rem)] overflow-y-auto p-5 sm:p-6">
+							{editError && (
+								<div className="mb-4 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
+									{editError}
 								</div>
+							)}
+							<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Reminder date
+									</span>
+									<input
+										type="date"
+										data-initial-focus
+										value={editReminderDate}
+										onChange={(e) => setEditReminderDate(e.target.value)}
+										className={fieldClass}
+										disabled={isEditSaving}
+									/>
+								</label>
+								<label className="space-y-1">
+									<span className="block text-xs font-medium text-textSoft">
+										Reminder type
+									</span>
+									<select
+										value={editReminderType}
+										onChange={(e) =>
+											setEditReminderType(e.target.value as ReminderType)
+										}
+										className={fieldClass}
+										disabled={isEditSaving}
+									>
+										{reminderTypes.map((value) => (
+											<option key={value} value={value}>
+												{value}
+											</option>
+										))}
+									</select>
+								</label>
+								<label className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 md:col-span-2">
+									<input
+										type="checkbox"
+										checked={editReminderCompleted}
+										onChange={(e) =>
+											setEditReminderCompleted(e.target.checked)
+										}
+										className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20"
+										disabled={isEditSaving}
+									/>
+									<div>
+										<p className="text-sm font-medium text-textMain">
+											Completed
+										</p>
+										<p className="text-xs text-textSoft">
+											Mark this reminder as done or reopen it.
+										</p>
+									</div>
+								</label>
+							</div>
+							<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
 								<button
 									onClick={closeEditReminder}
-									className="rounded-lg p-1 text-textSoft transition-colors hover:bg-surfaceAlt hover:text-textMain"
+									className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-textMain transition-colors hover:bg-surfaceAlt"
 									disabled={isEditSaving}
 								>
-									<X size={18} />
+									Cancel
+								</button>
+								<button
+									onClick={saveEditedReminder}
+									className={`${primaryButtonClass} ${isEditSaving ? "opacity-70" : ""}`}
+									disabled={isEditSaving}
+								>
+									{isEditSaving ? (
+										<>
+											<Loader2 size={16} className="animate-spin" />
+											Saving...
+										</>
+									) : (
+										"Save changes"
+									)}
 								</button>
 							</div>
-							<div className="max-h-[calc(90vh-6rem)] overflow-y-auto p-5 sm:p-6">
-								{editError && (
-									<div className="mb-4 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
-										{editError}
-									</div>
-								)}
-								<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Reminder date
-										</span>
-										<input
-											type="date"
-											value={editReminderDate}
-											onChange={(e) => setEditReminderDate(e.target.value)}
-											className={fieldClass}
-											disabled={isEditSaving}
-										/>
-									</label>
-									<label className="space-y-1">
-										<span className="block text-xs font-medium text-textSoft">
-											Reminder type
-										</span>
-										<select
-											value={editReminderType}
-											onChange={(e) =>
-												setEditReminderType(e.target.value as ReminderType)
-											}
-											className={fieldClass}
-											disabled={isEditSaving}
-										>
-											{reminderTypes.map((value) => (
-												<option key={value} value={value}>
-													{value}
-												</option>
-											))}
-										</select>
-									</label>
-									<label className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 md:col-span-2">
-										<input
-											type="checkbox"
-											checked={editReminderCompleted}
-											onChange={(e) =>
-												setEditReminderCompleted(e.target.checked)
-											}
-											className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20"
-											disabled={isEditSaving}
-										/>
-										<div>
-											<p className="text-sm font-medium text-textMain">
-												Completed
-											</p>
-											<p className="text-xs text-textSoft">
-												Mark this reminder as done or reopen it.
-											</p>
-										</div>
-									</label>
-								</div>
-								<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
-									<button
-										onClick={closeEditReminder}
-										className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-textMain transition-colors hover:bg-surfaceAlt"
-										disabled={isEditSaving}
-									>
-										Cancel
-									</button>
-									<button
-										onClick={saveEditedReminder}
-										className={`${primaryButtonClass} ${isEditSaving ? "opacity-70" : ""}`}
-										disabled={isEditSaving}
-									>
-										{isEditSaving ? (
-											<>
-												<Loader2 size={16} className="animate-spin" />
-												Saving...
-											</>
-										) : (
-											"Save changes"
-										)}
-									</button>
-								</div>
-							</div>
 						</div>
-					</div>
+					</Dialog>
 				)}
 			</div>
 		</AppShell>
