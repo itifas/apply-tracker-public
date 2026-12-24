@@ -11,7 +11,7 @@ Open an issue with the bug or feature template. Security problems go through [SE
 ## Setup
 
 - **Web demo / desktop build:** `cd frontend && npm ci && npm run build:demo`, then serve `frontend/out`.
-- **Server version:** `cp backend/config/.env.example backend/config/.env` and `docker compose up -d`, then open http://localhost:3001.
+- **Server version:** `cp backend/config/.env.example backend/config/.env`, set `AUTH_SECRET` and `SEED_PASSWORD` in it, run `docker compose up -d --build`, then open http://localhost:3001.
 - **Desktop app:** `cd desktop && npm ci && npm run build:web && npm start`.
 
 ## Branches

@@ -1,6 +1,7 @@
 # Local server version: Next.js app + PostgreSQL.
-# Setup: cp backend/config/.env.example backend/config/.env
-# Start: docker compose up -d   ->   http://localhost:3001
+# Setup: cp backend/config/.env.example backend/config/.env, then set AUTH_SECRET and SEED_PASSWORD in it
+# Start: docker compose up -d --build   ->   http://localhost:3001
+# Upgrading? Back up first: see backend/README.md
 services:
   db:
     image: postgres:16-alpine
@@ -15,6 +16,11 @@ services:
     restart: unless-stopped
 
   app:
+    # Named so that installs from before this name existed build the new version
+    # instead of starting their old image, which deleted data on every start.
+    image: apply-tracker-server
+    # Built here, never published: don't look for that name on Docker Hub.
+    pull_policy: never
     build:
       context: .
       dockerfile: backend/docker/Dockerfile

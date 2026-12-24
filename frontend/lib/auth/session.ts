@@ -1,3 +1,5 @@
+import { getAuthSecret } from "./secret";
+
 export const SESSION_COOKIE_NAME = "jobs_tracker_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
@@ -9,19 +11,6 @@ export type SessionPayload = {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-function getAuthSecret() {
-	const secret = process.env.AUTH_SECRET;
-	if (secret) {
-		return secret;
-	}
-
-	if (process.env.NODE_ENV === "production") {
-		return "";
-	}
-
-	return "jobs-tracker-development-session-secret";
-}
 
 function base64UrlEncode(input: string | Uint8Array) {
 	const bytes = typeof input === "string" ? encoder.encode(input) : input;
@@ -87,6 +76,9 @@ export async function createSessionToken(userId: string) {
 	};
 	const encodedPayload = base64UrlEncode(JSON.stringify(payload));
 	const signature = await sign(encodedPayload);
+	if (!signature) {
+		throw new Error("No safe AUTH_SECRET is set, so nobody can sign in.");
+	}
 
 	return `${encodedPayload}.${signature}`;
 }
