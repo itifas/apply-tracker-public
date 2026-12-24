@@ -340,6 +340,20 @@ function importCSV(db: DemoDB, body: Body) {
 	return json(plan.summary);
 }
 
+// Settings > Delete all data. Leaves an empty tracker; the demo banner's
+// "Reset sample data" brings the samples back.
+function deleteAllData(db: DemoDB, body: Body) {
+	if (body.confirm !== "DELETE") {
+		return json({ error: "Type DELETE to confirm." }, 400);
+	}
+	const deletedApplications = db.applications.length;
+	const deletedReminders = db.reminders.length;
+	db.applications = [];
+	db.reminders = [];
+	saveDB(db);
+	return json({ deletedApplications, deletedReminders });
+}
+
 function dashboard(db: DemoDB) {
 	const applications = [...db.applications].sort(byDate((a) => a.dateApplied));
 	const upcoming = remindersWithApp(
@@ -395,6 +409,9 @@ export async function handleDemoRequest(
 			return updateReminder(db, id, body, false);
 		case "PATCH reminders/:id/complete":
 			return updateReminder(db, id, body, true);
+
+		case "DELETE data":
+			return deleteAllData(db, body);
 
 		case "GET dashboard":
 			return dashboard(db);

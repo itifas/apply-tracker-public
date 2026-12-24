@@ -11,6 +11,8 @@ Everything you enter (companies, roles, contacts, notes, dates and follow-ups) i
 - **Web demo:** in your browser's local storage. It never reaches a server. Clearing your browser data or choosing "Reset sample data" deletes it.
 - **Desktop app:** in the app's storage folder on your computer. Uninstalling the app and removing that folder deletes it.
 
+In both versions, Settings → Delete all data removes every application and follow-up at once.
+
 Because this data is never received by the author, it can't be seen, shared or recovered. Use Export in Settings to keep a copy.
 
 ## Hosting

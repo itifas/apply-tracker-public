@@ -30,6 +30,10 @@ export default function PrivacyPage() {
 				</li>
 			</ul>
 			<p>
+				In both versions, Settings → Delete all data removes every application
+				and follow-up at once.
+			</p>
+			<p>
 				Because we never receive this data, we can&apos;t see it, share it or
 				recover it for you. Use Export in Settings to keep a copy.
 			</p>
