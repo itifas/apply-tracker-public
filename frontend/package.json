@@ -12,6 +12,7 @@
 		"prisma:migrate": "prisma migrate dev",
 		"prisma:deploy": "prisma migrate deploy",
 		"prisma:seed": "prisma db seed",
+		"user:set-password": "tsx scripts/set-password.ts",
 		"build:demo": "node scripts/build-demo.mjs"
 	},
 	"dependencies": {
