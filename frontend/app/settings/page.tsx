@@ -8,6 +8,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { DeleteAllData } from "@/components/settings/delete-all-data";
 import { usePalette } from "@/components/theme-provider";
 import { themePalettes } from "@/lib/theme-palettes";
+import { BackupRestore } from "@/components/settings/backup-restore";
 import {
 	Moon,
 	Sun,
@@ -414,23 +415,7 @@ export default function SettingsPage() {
 							<span className="text-sm font-medium text-primary">Export</span>
 						</button>
 
-						<button
-							onClick={comingSoon("Backup")}
-							className="flex w-full items-center justify-between rounded-lg border border-border p-3 transition-colors hover:bg-surfaceAlt"
-						>
-							<div className="flex items-center gap-3">
-								<Download className="text-textSoft" size={20} />
-								<div className="text-left">
-									<p className="text-sm font-medium text-textMain">
-										Backup data
-									</p>
-									<p className="text-xs text-textSoft">
-										Create a backup of your data
-									</p>
-								</div>
-							</div>
-							<span className="text-sm font-medium text-primary">Backup</span>
-						</button>
+						<BackupRestore />
 
 						<DeleteAllData />
 					</div>

@@ -6,6 +6,7 @@ import { planCSVImport } from "@/lib/csv-import";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { computeFinalStatus } from "@/lib/status/status";
+import { backupFileName, buildBackup, parseBackup } from "@/lib/backup";
 import { buildReminderICS } from "@/services/calendar/ics";
 import { calendarIntegrationStubs } from "@/services/calendar/ics";
 import { emailIntegrationStubs } from "@/services/email/provider";
@@ -366,6 +367,42 @@ function dashboard(db: DemoDB) {
 	return json(buildDashboardSummary(applications, upcoming));
 }
 
+// Settings > Back up / Restore, same file format as the server version.
+function downloadBackup(db: DemoDB) {
+	const applications = [...db.applications].sort(
+		byDate((a) => a.dateApplied, "desc"),
+	);
+	return file(
+		JSON.stringify(buildBackup(applications, db.reminders), null, 2),
+		"application/json; charset=utf-8",
+		backupFileName(),
+	);
+}
+
+function restoreBackup(db: DemoDB, body: Body) {
+	const plan = parseBackup(body);
+	if (!plan.ok) {
+		return json({ error: plan.error }, 400);
+	}
+
+	const applications: Application[] = [];
+	const reminders: Reminder[] = [];
+	for (const { reminders: appReminders, ...application } of plan.applications) {
+		const id = createId();
+		applications.push({ ...application, id, userId: DEMO_USER_ID });
+		for (const reminder of appReminders) {
+			reminders.push({ ...reminder, id: createId(), applicationId: id });
+		}
+	}
+	db.applications = applications;
+	db.reminders = reminders;
+	saveDB(db);
+	return json({
+		restoredApplications: applications.length,
+		restoredReminders: reminders.length,
+	});
+}
+
 export async function handleDemoRequest(
 	method: string,
 	path: string,
@@ -417,6 +454,10 @@ export async function handleDemoRequest(
 			return dashboard(db);
 		case "POST import/:id":
 			return importCSV(db, body);
+		case "GET backup":
+			return downloadBackup(db);
+		case "POST backup":
+			return restoreBackup(db, body);
 		case "GET export/:id": {
 			if (id === "csv") {
 				const apps = [...db.applications].sort(

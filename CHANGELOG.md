@@ -19,6 +19,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Status labels match the dashboard (Offer, No reply) and use the route-map colours.
 - Favicon, home-screen icon and a link preview image for sharing.
 - Dashboard motion and interaction polish: route lines draw in once per session within ~450ms, toasts slide in and out, press feedback on buttons, hover only on devices that can hover, tabular numerals where numbers line up.
+- Settings → Back up downloads one file with every application, note and follow-up (including completed ones); Restore from backup checks the whole file first, shows what's in it, and replaces the tracker only after you confirm. Works the same in the server version (only your own data), web demo and desktop app.
 - Privacy notice and terms describe the planned optional online version: database storage, consent-based anonymised analysis, and user control over their data.
 - Repository organization: Docker Compose file, changelog, issue and pull request templates, automatic checks, code owners.
 - Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
