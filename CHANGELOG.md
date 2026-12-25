@@ -4,49 +4,58 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 
 ## Unreleased
 
-- CSV import and export round-trip safely in every version (server, web demo, desktop): notes with line breaks, commas and quotes survive, Excel opens exports as UTF-8 (Greek text), values that look like spreadsheet formulas are neutralised, and importing an export again skips the existing applications instead of duplicating them. Rows with mistakes are listed with their line number; imports are limited to 1000 rows / 1 MB.
-- **Server version, back up before upgrading:** restarting no longer deletes your applications and reminders or resets your password. Sample data is only added to an empty database. Steps: [Upgrading an existing install](backend/README.md#upgrading-an-existing-install).
-- Server version: there is no default password or secret any more. The app refuses to start without your own `AUTH_SECRET`, and without `SEED_PASSWORD` when it creates the first account. `npm run user:set-password` changes a password.
-- Server version: runs as a production build, so the login cookie needs HTTPS or `http://localhost`. A failed database migration now stops the start instead of falling back to `prisma db push`.
-- Search engines are asked not to index the web demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
-- "/" now redirects to /dashboard/ with a 301 instead of a meta refresh.
-- Each screen has its own browser tab title, such as "Dashboard | Apply Tracker".
-- "Coming soon" roadworks tape across features that aren't built yet (Email, calendar sync, notifications, reminder defaults, keyboard shortcuts, account). The section underneath is dimmed and can't be used; the stripes drift slowly and stay still with reduced motion.
-- The sidebar stays in view while scrolling long pages.
-- Due follow-up markers sit inside the Follow-ups panel instead of on its border.
-- Phones: the sidebar becomes a slide-out menu (menu button in the top bar; Escape, backdrop tap or choosing a page closes it), and the route map stacks each name above its line.
-- Accessibility: every field, dropdown, toggle and icon button has a name; status colours, buttons and links meet WCAG AA contrast in light and dark mode; chart slices are described. Automated checks report no issues on any page.
-- Placeholder email addresses (Settings account form, Email screen, server seed) use `example.com` instead of real domains.
-- Status labels match the dashboard (Offer, No reply) and use the route-map colours.
-- Favicon, home-screen icon and a link preview image for sharing.
-- Dashboard motion and interaction polish: route lines draw in once per session within ~450ms, toasts slide in and out, press feedback on buttons, hover only on devices that can hover, tabular numerals where numbers line up.
-- Settings → Back up downloads one file with every application, note and follow-up (including completed ones); Restore from backup checks the whole file first, shows what's in it, and replaces the tracker only after you confirm. Works the same in the server version (only your own data), web demo and desktop app.
+**Server version: back up before you upgrade, while the app is still running, and don't restart it.** Follow [Upgrading an existing install](backend/README.md#upgrading-an-existing-install).
+
+### New
+
+- One-file backup and restore in Settings, with every application, note, follow-up and timeline. The whole file is checked first, you see what's in it, and nothing is replaced until you confirm. A restore that fails leaves your data as it was.
+- Delete all data in Settings, after typing DELETE.
+- A timeline for every application: when you applied, when each step was passed or rejected, and when follow-ups were done. Changes are recorded from this version on; earlier ones show without a date.
+- Save the job description and interview notes with an application, so you still have them when the posting is gone.
+- A Contacts page with everyone you've entered as a contact, their email or phone, and their applications.
+- Analytics shows reply, interview and offer rates, also for each place you found jobs.
+- Interview steps can be changed on an application's page, and follow-ups added from there.
+- "Add the usual follow-ups" plans them 3, 7, 14 and 30 days after applying. It skips past dates and applications that ended, and never changes follow-ups you already have.
+
+### Changed
+
+- Every page has the new design, and works on phones: the sidebar becomes a slide-out menu, and lists stack instead of scrolling sideways.
+- The interview steps have the same names everywhere (Screen, Interview, Final), and the status is always in view in the list.
+- Follow-ups are sorted by Overdue, Today, Tomorrow and Later, with a clear Done button.
+- Analytics only shows numbers from your own applications. The made-up activity heatmap, the offers line that was always 0 and the "above average" advice are gone.
+- Removed example-only parts that did nothing: notification preferences, reminder defaults, keyboard shortcuts, the sample account, the sample emails, attachments and the bell in the top bar. Settings no longer says that Gmail and Google Calendar are connected. Email, and Google and Outlook calendar sync, are marked as coming soon.
+- After adding an application, its page opens.
+- Accessibility: every field and button has a name, text contrast meets WCAG AA in every color palette, dialogs close with Escape, keep Tab inside and return the focus.
+- Smoother motion: the route lines draw in once per session, and messages slide in and out.
+- Each screen has its own browser tab title. New favicon, home-screen icon and link preview image.
 - Privacy notice and terms describe the planned optional online version: database storage, consent-based anonymised analysis, and user control over their data.
-- Repository organization: Docker Compose file, changelog, issue and pull request templates, automatic checks, code owners.
-- Settings → Delete all data works: after you type DELETE to confirm, every application and follow-up is removed (in the server version, only your own). The confirmation dialogs also close with Escape.
-- Links are safe and complete: a job link without `https://` opens the right site, only web addresses can be saved as links, contact details become an email, phone or web link only when they are one, and signing in never sends you to another site. The desktop app only opens web, email and phone links outside the app.
-- Every dialog closes with Escape, keeps Tab inside, and returns the keyboard focus to the button that opened it.
-- Applications: search, status filter and sorting stay when you open an application and come back, reload, or change a step. The list no longer disappears for a moment while it refreshes.
-- Restore is safer: a backup made by the app always restores, whatever the length of the notes (files up to 50 MB). If the browser storage is full, the change is refused with a message and the earlier data stays. Stored data that can't be read is set aside instead of overwritten.
-- Server version: applications without an answer change to No reply after 30 days by themselves, everywhere. Before, the status stayed at Applied until the next edit.
-- Server version: a missing company or an invalid date gets a clear message instead of a server error. Every version now checks applications and follow-ups with the same rules.
-- The calendar file follows the iCalendar standard: valid time stamps, folded long lines, and plain names for statuses and follow-ups.
-- The Applications list, an application's page and the add form use the new design. The status is always in view, the interview steps have the same names everywhere (Screen, Interview, Final), and steps can be changed on the application's page.
-- A follow-up date chosen while adding an application now also shows up under Follow-ups.
-- Removed buttons that did nothing on an application's page (add note, update status, attachments).
+
+### Fixed
+
+- CSV files survive an export and import: line breaks, commas and quotes in notes, Greek text in Excel, and values that look like spreadsheet formulas. Applications you already have are skipped. Rows with mistakes are listed with their line number. Limits: 1,000 rows and 1 MB per import, 50,000 characters per note.
+- Links are safe and complete: a job link without `https://` opens the right site, only web addresses can be saved as links, and contact details become a link only when they are an email, phone number or web address. The desktop app only opens web, email and phone links outside the app.
+- The search, status filter and sorting of the list stay when you open an application and come back, or reload.
+- A follow-up date chosen while adding an application shows up under Follow-ups.
+- When something can't be saved, the reason is shown.
+- When the browser's storage is full, the change is refused with a message and the earlier data stays. Stored data that can't be read is set aside instead of overwritten.
 - Dates show the right day west of UTC too.
-- The Follow-ups page uses the new design: sorted by Overdue, Today, Tomorrow and Later, with a clear Done button, and done ones can be reopened. Follow-ups can also be added from an application's page.
-- "Add the usual follow-ups" replaces the switches that did nothing. It skips past dates and applications that ended, and never changes follow-ups you already have.
-- Saving a follow-up shows the reason when it fails.
-- The Analytics page uses the new design and only shows numbers from your own applications: reply rate, offer rate, applications per month, how far they got and where they stand. The made-up activity heatmap, the offers line that was always 0 and the "above average" advice are gone.
-- Settings, Email, sign-in, error and "page not found" screens use the new design.
-- Removed example-only parts that didn't do anything: notification preferences, reminder defaults, keyboard shortcuts, the sample account, the sample emails and the bell in the top bar. Settings no longer says Gmail and Google Calendar are connected. Email, and Google and Outlook calendar sync, stay marked as coming soon.
-- Every application has a timeline: when you applied, when each step was passed or rejected, and when follow-ups were done. Changes are recorded from this version on; earlier ones show without a date. The timeline is part of the backup, and older backup files still restore.
-- Server version: the update adds one table and one column and keeps all existing data. Back up before updating, as always.
-- Save the job description and interview notes with an application, so you still have them when the posting is gone. Both are in the backup and the CSV file.
-- CSV import accepts notes of up to 50,000 characters (it was 5,000), so long notes survive an export and import.
-- New Contacts page: everyone you've entered as a contact, with their email or phone and the applications they belong to. It uses the contact fields you already have, so there's nothing to move.
-- Analytics shows the interview rate, and the reply and interview rates for each place you found jobs.
+- The calendar file follows the iCalendar standard: valid time stamps, folded long lines, and plain names for statuses and follow-ups.
+
+### Server version
+
+- Restarting no longer deletes your applications and reminders or resets your password. Sample data is only added to an empty database.
+- There is no default password or secret any more. The app refuses to start without your own `AUTH_SECRET`, and without `SEED_PASSWORD` when it creates the first account. `npm run user:set-password` changes a password.
+- It runs as a production build, so the login cookie needs HTTPS or `http://localhost`. A failed database migration stops the start instead of falling back to `prisma db push`.
+- Two new migrations add one table and three empty columns. They keep all existing data.
+- Applications without an answer change to No reply after 30 days by themselves. Before, the status stayed at Applied until the next edit.
+- A missing company or an invalid date gets a clear message instead of a server error, with the same rules in every version. Signing in never sends you to another site.
+
+### Web demo and repository
+
+- Search engines are asked not to index the demo: every response sends `X-Robots-Tag: noindex, nofollow` and every page has a robots meta tag. robots.txt is unchanged so crawlers can still see this.
+- "/" redirects to /dashboard/ with a 301 instead of a meta refresh.
+- Docker Compose file, changelog, issue and pull request templates, automatic checks and code owners.
+- The chart library Recharts is no longer used.
 
 ## 0.1.2 (23 November 2026)
 

@@ -11,7 +11,7 @@ The Next.js app behind every version of Apply Tracker. See the [root README](../
 
 ## Backup and restore
 
-Settings → Back up downloads `apply-tracker-backup-YYYY-MM-DD.json`: every application with its follow-up reminders nested inside, plus `format` and `version` fields. Ids and the owner aren't included. `lib/backup.ts` builds and checks the file and is shared by `app/api/backup` (server) and `lib/demo/api.ts` (web demo and desktop app), so a backup made in one version restores in the others.
+Settings → Back up downloads `apply-tracker-backup-YYYY-MM-DD.json`: every application with its follow-ups and step changes nested inside, plus `format` and `version` fields. Ids and the owner aren't included. `lib/backup.ts` builds and checks the file and is shared by `app/api/backup` (server) and `lib/demo/api.ts` (web demo and desktop app), so a backup made in one version restores in the others.
 
 Restore reads the whole file first (up to 50 MB) and changes nothing if any part is invalid. After you confirm, it replaces the current user's applications and reminders in one database transaction with new ids; `finalStatus` is worked out again instead of read from the file. If anything goes wrong, such as a database error or a full browser storage, the data from before stays as it was.
 
