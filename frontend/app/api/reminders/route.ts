@@ -3,6 +3,7 @@ import { addDays } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { toReminderRecord } from "@/lib/mappers";
+import { isReminderType, parseDate, readBody } from "@/lib/application-input";
 import { getCurrentUserId } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +35,9 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const body = await request.json();
+	const body = await readBody(request);
 	const application = await prisma.application.findFirst({
-		where: { id: body.applicationId, userId },
+		where: { id: String(body.applicationId ?? ""), userId },
 		select: { id: true },
 	});
 	if (!application) {
@@ -46,10 +47,18 @@ export async function POST(request: NextRequest) {
 		);
 	}
 
+	const reminderDate = parseDate(body.reminderDate);
+	if (!reminderDate || !isReminderType(body.reminderType)) {
+		return NextResponse.json(
+			{ error: "Please provide a valid date and type." },
+			{ status: 400 },
+		);
+	}
+
 	const reminder = await prisma.reminder.create({
 		data: {
 			applicationId: application.id,
-			reminderDate: new Date(body.reminderDate),
+			reminderDate,
 			reminderType: body.reminderType,
 			completed: false,
 		},

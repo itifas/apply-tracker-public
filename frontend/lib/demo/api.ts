@@ -1,9 +1,13 @@
 import type { Application, Reminder } from "@prisma/client";
-import { ReminderType, StepStatus } from "@prisma/client";
+import { ReminderType } from "@prisma/client";
 import { addDays } from "date-fns";
-import { normalizeStepStatus } from "@/lib/csv";
+import {
+	isReminderType,
+	parseApplicationChanges,
+	parseDate,
+	parseNewApplication,
+} from "@/lib/application-input";
 import { planCSVImport } from "@/lib/csv-import";
-import { LINK_ERROR, linkToStore } from "@/lib/links";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { withCurrentStatus } from "@/lib/status/status";
@@ -45,21 +49,6 @@ function file(content: string, type: string, filename: string) {
 			"Content-Disposition": `attachment; filename=${filename}`,
 		},
 	});
-}
-
-function optionalString(value: unknown) {
-	return value ? String(value) : null;
-}
-
-function validDate(value: unknown) {
-	const date = new Date(String(value));
-	return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function stepStatus(value: unknown, fallback: StepStatus) {
-	return value === undefined || value === null || value === ""
-		? fallback
-		: normalizeStepStatus(String(value));
 }
 
 function byDate<T>(get: (item: T) => Date, direction: "asc" | "desc" = "asc") {
@@ -113,40 +102,16 @@ function listApplications(db: DemoDB, params: URLSearchParams) {
 }
 
 function createApplication(db: DemoDB, body: Body) {
-	const company = String(body.company ?? "").trim();
-	const roleTitle = String(body.roleTitle ?? "").trim();
-	const dateApplied = validDate(body.dateApplied);
-	if (!company || !roleTitle || !dateApplied) {
-		return json(
-			{ error: "Company, role title and a valid date applied are required." },
-			400,
-		);
-	}
-
-	const applicationLink = linkToStore(body.applicationLink);
-	if (applicationLink === undefined) {
-		return json({ error: LINK_ERROR }, 400);
+	const input = parseNewApplication(body);
+	if (!input.ok) {
+		return json({ error: input.error }, 400);
 	}
 
 	const now = new Date();
 	const application = withCurrentStatus({
+		...input.data,
 		id: createId(),
 		userId: DEMO_USER_ID,
-		company,
-		roleTitle,
-		location: optionalString(body.location),
-		applicationLink,
-		dateApplied,
-		contactPerson: optionalString(body.contactPerson),
-		contactInfo: optionalString(body.contactInfo),
-		salary: optionalString(body.salary),
-		step1Status: stepStatus(body.step1Status, StepStatus.Pending),
-		step2Status: stepStatus(body.step2Status, StepStatus.Pending),
-		step3Status: stepStatus(body.step3Status, StepStatus.Pending),
-		finalStatus: "Applied",
-		nextFollowUp: body.nextFollowUp ? validDate(body.nextFollowUp) : null,
-		notes: optionalString(body.notes),
-		source: optionalString(body.source),
 		createdAt: now,
 		updatedAt: now,
 	});
@@ -156,58 +121,21 @@ function createApplication(db: DemoDB, body: Body) {
 	return json(toApplicationRecord(application), 201);
 }
 
-const textFields = [
-	"company",
-	"roleTitle",
-	"location",
-	"contactPerson",
-	"contactInfo",
-	"salary",
-	"notes",
-	"source",
-] as const;
-
 function updateApplication(db: DemoDB, id: string, body: Body) {
 	const index = db.applications.findIndex((app) => app.id === id);
 	if (index === -1) {
 		return notFound("Application");
 	}
-
-	const applicationLink = linkToStore(body.applicationLink);
-	if (applicationLink === undefined) {
-		return json({ error: LINK_ERROR }, 400);
+	const changes = parseApplicationChanges(body);
+	if (!changes.ok) {
+		return json({ error: changes.error }, 400);
 	}
 
-	const existing = db.applications[index];
-	const updated: Application = { ...existing, updatedAt: new Date() };
-
-	for (const field of textFields) {
-		if (body[field] !== undefined) {
-			const value = String(body[field]);
-			if (field === "company" || field === "roleTitle") {
-				updated[field] = value;
-			} else {
-				updated[field] = value || null;
-			}
-		}
-	}
-
-	if (body.applicationLink !== undefined) {
-		updated.applicationLink = applicationLink;
-	}
-	if (body.dateApplied) {
-		updated.dateApplied = validDate(body.dateApplied) ?? existing.dateApplied;
-	}
-	if (body.nextFollowUp !== undefined) {
-		updated.nextFollowUp = body.nextFollowUp
-			? validDate(body.nextFollowUp)
-			: null;
-	}
-	updated.step1Status = stepStatus(body.step1Status, existing.step1Status);
-	updated.step2Status = stepStatus(body.step2Status, existing.step2Status);
-	updated.step3Status = stepStatus(body.step3Status, existing.step3Status);
-
-	db.applications[index] = withCurrentStatus(updated);
+	db.applications[index] = withCurrentStatus({
+		...db.applications[index],
+		...changes.data,
+		updatedAt: new Date(),
+	});
 	saveDB(db);
 	return json(toApplicationRecord(db.applications[index]));
 }
@@ -233,15 +161,11 @@ function listReminders(db: DemoDB) {
 	);
 }
 
-function isReminderType(value: unknown): value is ReminderType {
-	return Object.values(ReminderType).includes(value as ReminderType);
-}
-
 function createReminder(db: DemoDB, body: Body) {
 	if (!db.applications.some((app) => app.id === body.applicationId)) {
 		return notFound("Application");
 	}
-	const reminderDate = validDate(body.reminderDate);
+	const reminderDate = parseDate(body.reminderDate);
 	if (!reminderDate || !isReminderType(body.reminderType)) {
 		return json({ error: "Please provide a valid date and type." }, 400);
 	}
@@ -306,7 +230,7 @@ function updateReminder(db: DemoDB, id: string, body: Body, complete: boolean) {
 	}
 
 	if (body.reminderDate) {
-		const date = validDate(body.reminderDate);
+		const date = parseDate(body.reminderDate);
 		if (!date) {
 			return json({ error: "Please provide a valid reminder date." }, 400);
 		}
