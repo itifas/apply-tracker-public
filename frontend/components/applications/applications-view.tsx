@@ -4,7 +4,14 @@ import { applicationHref } from "@/lib/demo/config";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FinalStatus, StepStatus } from "@prisma/client";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import {
+	FormEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
@@ -12,6 +19,13 @@ import { Dialog } from "@/components/feedback/dialog";
 import { useToast } from "@/components/feedback/toast";
 import { ApplicationRecord } from "@/types/application";
 import { toWebUrl } from "@/lib/links";
+import {
+	isFiltered,
+	parseListFilters,
+	rememberListQuery,
+	toListQuery,
+	type ListFilters,
+} from "@/lib/list-filters";
 import { formatDate } from "@/lib/utils/date";
 import {
 	AlertCircle,
@@ -66,19 +80,44 @@ function toDateInputValue(value: string | null) {
 export function ApplicationsView() {
 	const toast = useToast();
 	const [applications, setApplications] = useState<ApplicationRecord[]>([]);
-	const [query, setQuery] = useState("");
 	const searchParams = useSearchParams();
-	const urlQuery = searchParams.get("q");
+	const filters = useMemo(() => parseListFilters(searchParams), [searchParams]);
+	const { status, sortBy, sortDirection } = filters;
+	// The search box runs ahead of the address while someone is typing.
+	const [query, setQuery] = useState(filters.q);
+	const appliedQuery = useRef(filters.q);
 
-	// Pick up searches made from the top bar (/applications?q=...).
+	const updateFilters = useCallback(
+		(changes: Partial<ListFilters>) => {
+			const next = toListQuery({ ...filters, ...changes });
+			window.history.replaceState(null, "", `${window.location.pathname}${next}`);
+		},
+		[filters],
+	);
+
 	useEffect(() => {
-		if (urlQuery !== null) {
-			setQuery(urlQuery);
+		if (query === appliedQuery.current) {
+			return;
 		}
-	}, [urlQuery]);
-	const [status, setStatus] = useState("all");
-	const [sortBy, setSortBy] = useState("dateApplied");
-	const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+		const timer = window.setTimeout(() => {
+			appliedQuery.current = query;
+			updateFilters({ q: query });
+		}, 200);
+		return () => window.clearTimeout(timer);
+	}, [query, updateFilters]);
+
+	// Pick up searches made from the top bar, and going back.
+	useEffect(() => {
+		if (filters.q !== appliedQuery.current) {
+			appliedQuery.current = filters.q;
+			setQuery(filters.q);
+		}
+	}, [filters.q]);
+
+	useEffect(() => {
+		rememberListQuery(toListQuery(filters));
+	}, [filters]);
+
 	const [showImport, setShowImport] = useState(false);
 	const [csvInput, setCsvInput] = useState("");
 	const [isLoading, setIsLoading] = useState(true);
@@ -92,17 +131,14 @@ export function ApplicationsView() {
 	const [editError, setEditError] = useState<string | null>(null);
 	const [isEditSaving, setIsEditSaving] = useState(false);
 
+	const latestLoad = useRef(0);
 	const loadApplications = useCallback(async () => {
-		setIsLoading(true);
+		// Only the newest request may fill the list; slower old ones are ignored.
+		const load = ++latestLoad.current;
 		setError(null);
 
 		try {
-			const params = new URLSearchParams({
-				q: query,
-				status,
-				sortBy,
-				sortDirection,
-			});
+			const params = new URLSearchParams(filters);
 			const response = await fetch(`/api/applications?${params.toString()}`);
 
 			if (!response.ok) {
@@ -110,14 +146,18 @@ export function ApplicationsView() {
 			}
 
 			const data = await response.json();
-			setApplications(Array.isArray(data) ? data : []);
+			if (load === latestLoad.current) {
+				setApplications(Array.isArray(data) ? data : []);
+				setIsLoading(false);
+			}
 		} catch {
-			setApplications([]);
-			setError("We couldn\'t load your applications right now.");
-		} finally {
-			setIsLoading(false);
+			if (load === latestLoad.current) {
+				setApplications([]);
+				setError("We couldn't load your applications right now.");
+				setIsLoading(false);
+			}
 		}
-	}, [query, sortBy, sortDirection, status]);
+	}, [filters]);
 
 	useEffect(() => {
 		void loadApplications();
@@ -270,11 +310,16 @@ export function ApplicationsView() {
 		key: "step1Status" | "step2Status" | "step3Status",
 		value: StepStatus,
 	) {
-		await fetch(`/api/applications/${id}`, {
+		const response = await fetch(`/api/applications/${id}`, {
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ [key]: value }),
-		});
+		}).catch(() => null);
+		if (!response?.ok) {
+			toast.error("Update failed", {
+				description: "We couldn't save that step. Please try again.",
+			});
+		}
 		await loadApplications();
 	}
 
@@ -484,7 +529,11 @@ export function ApplicationsView() {
 								<select
 									aria-label="Filter by status"
 									value={status}
-									onChange={(e) => setStatus(e.target.value)}
+									onChange={(e) =>
+										updateFilters({
+											status: e.target.value as ListFilters["status"],
+										})
+									}
 									className={controlClass}
 								>
 									{statusFilters.map((value) => (
@@ -497,7 +546,11 @@ export function ApplicationsView() {
 							<select
 								aria-label="Sort by"
 								value={sortBy}
-								onChange={(e) => setSortBy(e.target.value)}
+								onChange={(e) =>
+									updateFilters({
+										sortBy: e.target.value as ListFilters["sortBy"],
+									})
+								}
 								className={controlClass}
 							>
 								<option value="dateApplied">Date Applied</option>
@@ -509,7 +562,9 @@ export function ApplicationsView() {
 								aria-label="Sort order"
 								value={sortDirection}
 								onChange={(e) =>
-									setSortDirection(e.target.value as "asc" | "desc")
+									updateFilters({
+										sortDirection: e.target.value as "asc" | "desc",
+									})
 								}
 								className={controlClass}
 							>
@@ -835,10 +890,19 @@ export function ApplicationsView() {
 							Try adjusting your filters or add a new application.
 						</p>
 						<div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-							<button onClick={loadApplications} className={neutralButtonClass}>
-								<RefreshCw size={16} />
-								Refresh
-							</button>
+							{isFiltered(filters) && (
+								<button
+									onClick={() => {
+										appliedQuery.current = "";
+										setQuery("");
+										updateFilters({ q: "", status: "all" });
+									}}
+									className={neutralButtonClass}
+								>
+									<X size={16} />
+									Clear search and filters
+								</button>
+							)}
 							<Link href="/applications/new" className={primaryButtonClass}>
 								<Plus size={16} />
 								Add Application
