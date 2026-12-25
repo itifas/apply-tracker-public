@@ -1,6 +1,7 @@
 import { StepStatus } from "@prisma/client";
 import { field, fieldLabel } from "@/components/ui/styles";
 import { STEPS } from "@/lib/labels";
+import { dayKey } from "@/lib/utils/date";
 import type { ApplicationRecord } from "@/types/application";
 
 const TEXT_FIELDS = [
@@ -67,7 +68,7 @@ export function ApplicationFields({
 					name="dateApplied"
 					type="date"
 					required
-					defaultValue={application?.dateApplied.slice(0, 10) ?? todayInput()}
+					defaultValue={application ? dayKey(application.dateApplied) : todayInput()}
 					className={field}
 				/>
 			</label>

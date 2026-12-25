@@ -13,6 +13,7 @@ import {
 	secondaryButton,
 } from "@/components/ui/styles";
 import { errorText, send } from "@/lib/send";
+import { dayKey } from "@/lib/utils/date";
 import type { ApplicationRecord } from "@/types/application";
 
 export function EditApplication({
@@ -32,7 +33,7 @@ export function EditApplication({
 		event.preventDefault();
 		const values = Object.fromEntries(new FormData(event.currentTarget));
 		// The form only knows the day. Leave the saved time alone if it's the same.
-		if (values.dateApplied === application.dateApplied.slice(0, 10)) {
+		if (values.dateApplied === dayKey(application.dateApplied)) {
 			delete values.dateApplied;
 		}
 		setSaving(true);

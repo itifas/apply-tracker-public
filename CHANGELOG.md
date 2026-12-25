@@ -38,7 +38,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - A follow-up date chosen while adding an application shows up under Follow-ups.
 - When something can't be saved, the reason is shown.
 - When the browser's storage is full, the change is refused with a message and the earlier data stays. Stored data that can't be read is set aside instead of overwritten.
-- Dates show the right day west of UTC too.
+- A date shows and exports as the same day in every time zone. Imported dates such as 12/05/2026, and follow-ups planned across a clock change, no longer move to the day before.
 - The calendar file follows the iCalendar standard: valid time stamps, folded long lines, and plain names for statuses and follow-ups.
 
 ### Server version

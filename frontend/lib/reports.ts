@@ -1,11 +1,11 @@
 import { Application, FinalStatus, ReminderType } from "@prisma/client";
-import { format } from "date-fns";
 import { toCSV, UTF8_BOM } from "@/lib/csv";
 import {
 	computeFinalStatus,
 	getDaysSinceApply,
 	withCurrentStatus,
 } from "@/lib/status/status";
+import { dayKey } from "@/lib/utils/date";
 
 // Shared by the API routes and the browser demo so both return the same data.
 
@@ -89,7 +89,7 @@ export function buildDashboardSummary(
 
 	const byMonth = new Map<string, { count: number; ghosted: number }>();
 	for (const app of applications) {
-		const key = format(app.dateApplied, "yyyy-MM");
+		const key = dayKey(app.dateApplied).slice(0, 7);
 		const entry = byMonth.get(key) ?? { count: 0, ghosted: 0 };
 		entry.count += 1;
 		if (app.finalStatus === FinalStatus.Ghosted) {

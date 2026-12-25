@@ -1,7 +1,7 @@
 import { FinalStatus, StepStatus } from "@prisma/client";
 import { addMonths, format, startOfMonth } from "date-fns";
 import { STATUS_LABELS } from "@/lib/labels";
-import { toDay } from "@/lib/utils/date";
+import { dayKey, toDay } from "@/lib/utils/date";
 import type { ApplicationRecord } from "@/types/application";
 
 const MAX_MONTHS = 12;
@@ -61,7 +61,7 @@ export function ratesBySource(applications: ApplicationRecord[]) {
 export function countByMonth(applications: ApplicationRecord[], now = new Date()) {
 	const counts = new Map<string, number>();
 	for (const app of applications) {
-		const key = app.dateApplied.slice(0, 7);
+		const key = dayKey(app.dateApplied).slice(0, 7);
 		counts.set(key, (counts.get(key) ?? 0) + 1);
 	}
 
@@ -102,7 +102,7 @@ export function countByStage(applications: ApplicationRecord[]) {
 
 /** The first and last day someone applied, for the page's subtitle. */
 export function appliedBetween(applications: ApplicationRecord[]) {
-	const days = applications.map((app) => app.dateApplied.slice(0, 10)).sort();
+	const days = applications.map((app) => dayKey(app.dateApplied)).sort();
 	return days.length === 0
 		? null
 		: { first: toDay(days[0]), last: toDay(days[days.length - 1]) };

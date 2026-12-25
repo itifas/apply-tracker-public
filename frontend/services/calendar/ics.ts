@@ -1,6 +1,6 @@
 import type { FinalStatus, ReminderType } from "@prisma/client";
-import { format } from "date-fns";
 import { REMINDER_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { dayKey } from "@/lib/utils/date";
 
 type ReminderWithApplication = {
 	id: string;
@@ -62,7 +62,7 @@ export function buildReminderICS(reminders: ReminderWithApplication[]): string {
 
 	const body = reminders.flatMap((reminder) => {
 		const app = reminder.application;
-		const start = format(new Date(reminder.reminderDate), "yyyyMMdd");
+		const start = dayKey(reminder.reminderDate).replace(/-/g, "");
 
 		// Build summary: "Follow up: {company} — {roleTitle}"
 		const summary = escapeICS(
@@ -74,7 +74,7 @@ export function buildReminderICS(reminders: ReminderWithApplication[]): string {
 			`Company: ${app.company}`,
 			`Role: ${app.roleTitle}`,
 			`Follow-up: ${REMINDER_LABELS[reminder.reminderType]}`,
-			`Application Date: ${format(new Date(app.dateApplied), "yyyy-MM-dd")}`,
+			`Application Date: ${dayKey(app.dateApplied)}`,
 			`Status: ${STATUS_LABELS[app.finalStatus]}`,
 			`Screen: ${app.step1Status}`,
 			`Interview: ${app.step2Status}`,

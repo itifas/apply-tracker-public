@@ -1,6 +1,7 @@
 import type { StepStatus } from "@prisma/client";
 import { z } from "zod";
 import { linkToStore } from "@/lib/links";
+import { dayKey, parseDay } from "@/lib/utils/date";
 import { normalizeStepStatus, parseRFC4180CSV, type CSVRowError } from "@/lib/csv";
 
 // Turns pasted CSV text into validated applications. Shared by the server
@@ -33,7 +34,7 @@ const optionalText = (max: number) =>
 		.optional()
 		.transform((value) => (value ? value : null));
 
-const isDate = (value: string) => !isNaN(new Date(value).getTime());
+const isDate = (value: string) => parseDay(value) !== null;
 
 const importRowSchema = z.object({
 	company: z
@@ -117,12 +118,12 @@ type ExistingApplication = {
 	dateApplied: Date;
 };
 
-/** Same company, role and calendar day (UTC) counts as the same application. */
+/** Same company, role and calendar day counts as the same application. */
 export function dedupeKey(app: ExistingApplication): string {
 	return JSON.stringify([
 		app.company.trim().toLowerCase(),
 		app.roleTitle.trim().toLowerCase(),
-		app.dateApplied.toISOString().slice(0, 10),
+		dayKey(app.dateApplied),
 	]);
 }
 
@@ -187,14 +188,14 @@ export function planCSVImport(
 			roleTitle: data.roleTitle,
 			location: data.location,
 			applicationLink: data.applicationLink,
-			dateApplied: new Date(data.dateApplied),
+			dateApplied: parseDay(data.dateApplied) as Date,
 			contactPerson: data.contactPerson,
 			contactInfo: data.contactInfo,
 			salary: data.salary,
 			step1Status: normalizeStepStatus(data.step1Status),
 			step2Status: normalizeStepStatus(data.step2Status),
 			step3Status: normalizeStepStatus(data.step3Status),
-			nextFollowUp: data.nextFollowUp ? new Date(data.nextFollowUp) : null,
+			nextFollowUp: data.nextFollowUp ? parseDay(data.nextFollowUp) : null,
 			notes: data.notes,
 			source: data.source,
 			jobDescription: data.jobDescription,

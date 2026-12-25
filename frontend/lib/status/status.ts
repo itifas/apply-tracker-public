@@ -1,5 +1,6 @@
 import { FinalStatus, StepStatus } from "@prisma/client";
 import { differenceInCalendarDays } from "date-fns";
+import { toDay } from "../utils/date";
 
 type StatusInput = {
 	step1Status: StepStatus;
@@ -9,7 +10,7 @@ type StatusInput = {
 };
 
 export function getDaysSinceApply(dateApplied: Date): number {
-	return Math.max(differenceInCalendarDays(new Date(), dateApplied), 0);
+	return Math.max(differenceInCalendarDays(new Date(), toDay(dateApplied)), 0);
 }
 
 export function computeFinalStatus(input: StatusInput): FinalStatus {
