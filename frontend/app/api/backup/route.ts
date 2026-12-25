@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUserId } from "@/lib/auth/server";
 import {
+	BACKUP_TOO_LARGE,
 	MAX_BACKUP_BYTES,
 	backupFileName,
 	buildBackup,
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
 	}
 
 	const tooLarge = NextResponse.json(
-		{ error: "The backup file is too large (limit 5 MB)." },
+		{ error: BACKUP_TOO_LARGE },
 		{ status: 413 },
 	);
 	if (Number(request.headers.get("content-length") ?? 0) > MAX_BACKUP_BYTES) {

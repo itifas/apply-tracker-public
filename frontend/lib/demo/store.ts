@@ -14,6 +14,7 @@ export const DEMO_USER = {
 };
 
 const STORAGE_KEY = "apply-tracker-demo-v1";
+const UNREADABLE_KEY = "apply-tracker-demo-v1-unreadable";
 
 export type DemoDB = {
 	applications: Application[];
@@ -82,32 +83,87 @@ function revive(key: string, value: unknown) {
 		: value;
 }
 
+function isDemoDB(value: unknown): value is DemoDB {
+	const db = value as Partial<DemoDB> | null;
+	return Array.isArray(db?.applications) && Array.isArray(db?.reminders);
+}
+
+// Data that can't be read is kept under another key before starting fresh, so
+// it can still be rescued. The first copy wins: it is the one with real data.
+function setAsideUnreadable(raw: string) {
+	try {
+		if (window.localStorage.getItem(UNREADABLE_KEY) === null) {
+			window.localStorage.setItem(UNREADABLE_KEY, raw);
+		}
+	} catch {
+		// No room for a copy.
+	}
+}
+
 export function loadDB(): DemoDB {
 	if (memoryDB) {
 		return memoryDB;
 	}
 
+	let raw: string | null = null;
 	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
-		if (raw) {
-			memoryDB = JSON.parse(raw, revive) as DemoDB;
-			return memoryDB;
-		}
+		raw = window.localStorage.getItem(STORAGE_KEY);
 	} catch {
-		// Storage unavailable or corrupt: fall back to fresh sample data.
+		// Storage unavailable: keep data in memory for this visit.
+	}
+	if (raw) {
+		try {
+			const stored: unknown = JSON.parse(raw, revive);
+			if (isDemoDB(stored)) {
+				memoryDB = stored;
+				return stored;
+			}
+		} catch {
+			// Not readable: handled below.
+		}
+		setAsideUnreadable(raw);
 	}
 
 	memoryDB = seed();
-	saveDB(memoryDB);
+	try {
+		saveDB(memoryDB);
+	} catch {
+		// Nothing of the user's to lose yet: continue in memory.
+		memoryDB ??= seed();
+	}
 	return memoryDB;
+}
+
+/** The change didn't fit in the browser's storage. The earlier data is intact. */
+export class StorageFullError extends Error {
+	constructor() {
+		super(
+			"There isn't enough storage space left, so nothing was changed. Download a backup and delete applications you no longer need.",
+		);
+	}
 }
 
 export function saveDB(db: DemoDB) {
 	memoryDB = db;
+	const data = JSON.stringify(db);
+	let storage: Storage;
 	try {
-		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+		storage = window.localStorage;
+		// Throws when storage is switched off, not when it is full.
+		storage.getItem(STORAGE_KEY);
 	} catch {
-		// Private mode or full storage: keep data in memory for this visit.
+		return; // Keep data in memory for this visit.
+	}
+	try {
+		storage.setItem(STORAGE_KEY, data);
+	} catch {
+		if (storage.getItem(STORAGE_KEY) === null) {
+			return; // Nothing can be stored here at all (some private modes).
+		}
+		// A failed write leaves the old value in place: read it again next time,
+		// instead of showing a change that would be gone after a reload.
+		memoryDB = null;
+		throw new StorageFullError();
 	}
 }
 

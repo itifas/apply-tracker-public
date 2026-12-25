@@ -4,7 +4,7 @@ import { Download, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
 import { useToast } from "@/components/feedback/toast";
-import { MAX_BACKUP_BYTES, backupFileName, parseBackup } from "@/lib/backup";
+import { BACKUP_TOO_LARGE, MAX_BACKUP_BYTES, backupFileName, parseBackup } from "@/lib/backup";
 
 const rowClass =
 	"flex w-full items-center justify-between rounded-lg border border-border p-3 transition-colors hover:bg-surfaceAlt";
@@ -54,7 +54,7 @@ export function BackupRestore() {
 
 		if (file.size > MAX_BACKUP_BYTES) {
 			toast.error("Can't restore this file", {
-				description: "The backup file is too large (limit 5 MB).",
+				description: BACKUP_TOO_LARGE,
 			});
 			return;
 		}

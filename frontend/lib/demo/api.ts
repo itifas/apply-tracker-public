@@ -17,6 +17,7 @@ import {
 	DEMO_USER_ID,
 	loadDB,
 	saveDB,
+	StorageFullError,
 	type DemoDB,
 } from "./store";
 
@@ -422,15 +423,31 @@ export async function handleDemoRequest(
 	params: URLSearchParams,
 	body: Body,
 ): Promise<Response> {
+	try {
+		return await route(method, path, params, body);
+	} catch (error) {
+		if (error instanceof StorageFullError) {
+			return json({ error: error.message }, 507);
+		}
+		throw error;
+	}
+}
+
+async function route(
+	method: string,
+	path: string,
+	params: URLSearchParams,
+	body: Body,
+): Promise<Response> {
 	// Refresh derived statuses (e.g. Ghosted after 30 days) on every request.
 	const db = loadDB();
 	db.applications = db.applications.map(withFinalStatus);
 
 	const segments = path.replace(/^\/api\//, "").split("/").filter(Boolean);
 	const [resource, id, action] = segments;
-	const route = `${method} ${resource}${id ? "/:id" : ""}${action ? `/${action}` : ""}`;
+	const endpoint = `${method} ${resource}${id ? "/:id" : ""}${action ? `/${action}` : ""}`;
 
-	switch (route) {
+	switch (endpoint) {
 		case "GET auth/:id":
 			return id === "me" ? json({ user: DEMO_USER }) : notFound("Route");
 		case "POST auth/:id":

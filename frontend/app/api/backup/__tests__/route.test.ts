@@ -61,6 +61,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const { GET, POST } = await import("@/app/api/backup/route");
+const { prisma } = await import("@/lib/db");
 
 function app(id: string, userId: string, company: string): Row {
 	const date = new Date("2026-01-15T10:00:00.000Z");
@@ -137,6 +138,19 @@ describe("/api/backup", () => {
 			const response = await restore(body);
 			expect(response.status).toBe(400);
 		}
+		expect(db).toEqual(before);
+	});
+
+	it("keeps the current data when saving fails halfway", async () => {
+		const file = await (await GET()).json();
+		const before = structuredClone(db);
+		const createMany = vi
+			.spyOn(prisma.reminder, "createMany")
+			.mockImplementation((() => () => {
+				throw new Error("database error");
+			}) as never);
+		await expect(restore(JSON.stringify(file))).rejects.toThrow("database error");
+		createMany.mockRestore();
 		expect(db).toEqual(before);
 	});
 
