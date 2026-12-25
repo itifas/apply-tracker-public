@@ -6,18 +6,11 @@ import { differenceInCalendarDays, format } from "date-fns";
 import { Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { RouteMap } from "@/components/dashboard/route-map";
-import { REMINDER_LABELS } from "@/lib/labels";
-import type { ReminderType } from "@prisma/client";
-import type { ApplicationRecord } from "@/types/application";
-
-type Reminder = {
-	id: string;
-	company: string;
-	roleTitle: string;
-	reminderDate: string;
-	reminderType: ReminderType;
-	completed: boolean;
-};
+import { FollowUpRow } from "@/components/follow-ups/follow-up-row";
+import { primaryButton, textLink } from "@/components/ui/styles";
+import { plural } from "@/lib/labels";
+import { toDay } from "@/lib/utils/date";
+import type { ApplicationRecord, FollowUp } from "@/types/application";
 
 type DashboardResponse = {
 	metrics: {
@@ -29,16 +22,6 @@ type DashboardResponse = {
 		successRate: number;
 	};
 };
-
-const primaryButton =
-	"inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-onPrimary transition-[background-color,transform] duration-150 ease-out hover:bg-primaryHover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-const textLink =
-	"shrink-0 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
-
-function plural(count: number, one: string, many: string) {
-	return `${count} ${count === 1 ? one : many}`;
-}
 
 function headline(moving: number, due: number) {
 	const movingText =
@@ -54,7 +37,7 @@ function headline(moving: number, due: number) {
 export function DashboardView() {
 	const [data, setData] = useState<DashboardResponse | null>(null);
 	const [applications, setApplications] = useState<ApplicationRecord[]>([]);
-	const [reminders, setReminders] = useState<Reminder[]>([]);
+	const [reminders, setReminders] = useState<FollowUp[]>([]);
 	const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 	const [retryKey, setRetryKey] = useState(0);
 	const [today] = useState(() => new Date());
@@ -78,7 +61,7 @@ export function DashboardView() {
 					setData(dashboard as DashboardResponse);
 					setApplications(apps as ApplicationRecord[]);
 					setReminders(
-						(allReminders as Reminder[]).filter((item) => !item.completed),
+						(allReminders as FollowUp[]).filter((item) => !item.completed),
 					);
 					setState("ready");
 				}
@@ -96,7 +79,7 @@ export function DashboardView() {
 
 	const dueCount = reminders.filter(
 		(reminder) =>
-			differenceInCalendarDays(new Date(reminder.reminderDate), today) <= 0,
+			differenceInCalendarDays(toDay(reminder.reminderDate), today) <= 0,
 	).length;
 
 	return (
@@ -171,7 +154,7 @@ export function DashboardView() {
 								</h2>
 								<Link
 									href="/applications"
-									className={textLink}
+									className={`${textLink} inline-flex min-h-[28px] shrink-0 items-center`}
 								>
 									{applications.length > 8
 										? `See all ${applications.length}`
@@ -195,7 +178,7 @@ export function DashboardView() {
 									</h2>
 									<Link
 										href="/reminders"
-										className={textLink}
+										className={`${textLink} inline-flex min-h-[28px] shrink-0 items-center`}
 									>
 										Manage
 									</Link>
@@ -208,56 +191,13 @@ export function DashboardView() {
 									</p>
 								) : (
 									<ul className="divide-y divide-border">
-										{reminders.slice(0, 6).map((reminder) => {
-											const date = new Date(reminder.reminderDate);
-											const offset = differenceInCalendarDays(date, today);
-											const due = offset <= 0;
-											return (
-												<li
-													key={reminder.id}
-													className="relative grid grid-cols-[52px_1fr_auto] items-center gap-4 py-3"
-												>
-													{due && (
-														<span
-															aria-hidden="true"
-															className="absolute -left-3 bottom-3 top-3 w-[3px] rounded-full bg-[var(--signal)] sm:-left-4"
-														/>
-													)}
-													<span className="text-center leading-none tabular-nums">
-														<span className="block text-[22px] font-extrabold text-textMain">
-															{format(date, "d")}
-														</span>
-														<span className="mt-1 block text-xs text-textSoft">
-															{format(date, "MMM")}
-														</span>
-													</span>
-													<span className="min-w-0">
-														<span className="block truncate font-bold text-textMain">
-															{reminder.company}
-														</span>
-														<span className="block truncate text-sm text-textSoft">
-															{REMINDER_LABELS[reminder.reminderType]}{" "}
-															for {reminder.roleTitle}
-														</span>
-													</span>
-													<span
-														className={`text-right text-sm tabular-nums ${
-															due
-																? "font-bold text-[var(--signal-ink)]"
-																: "text-textSoft"
-														}`}
-													>
-														{offset < 0
-															? `${plural(-offset, "day", "days")} late`
-															: offset === 0
-																? "Today"
-																: offset === 1
-																	? "Tomorrow"
-																	: `In ${offset} days`}
-													</span>
-												</li>
-											);
-										})}
+										{reminders.slice(0, 6).map((reminder) => (
+											<FollowUpRow
+												key={reminder.id}
+												followUp={reminder}
+												today={today}
+											/>
+										))}
 									</ul>
 								)}
 							</section>

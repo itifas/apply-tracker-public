@@ -1,6 +1,4 @@
 import type { Application, Reminder } from "@prisma/client";
-import { ReminderType } from "@prisma/client";
-import { addDays } from "date-fns";
 import {
 	isReminderType,
 	parseApplicationChanges,
@@ -8,6 +6,7 @@ import {
 	parseNewApplication,
 } from "@/lib/application-input";
 import { planCSVImport } from "@/lib/csv-import";
+import { missingFollowUps } from "@/lib/follow-ups";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { withCurrentStatus } from "@/lib/status/status";
@@ -183,35 +182,12 @@ function createReminder(db: DemoDB, body: Body) {
 	return json(toReminderRecord(reminder), 201);
 }
 
-function generateAutoReminders(db: DemoDB) {
-	const presets = [
-		[ReminderType.FollowUp3Days, 3],
-		[ReminderType.FollowUp7Days, 7],
-		[ReminderType.FollowUp14Days, 14],
-		[ReminderType.Ghosted30Days, 30],
-	] as const;
-
-	for (const app of db.applications) {
-		for (const [reminderType, days] of presets) {
-			const id = `${app.id}-${reminderType}`;
-			const reminderDate = addDays(app.dateApplied, days);
-			const existing = db.reminders.find((r) => r.id === id);
-			if (existing) {
-				existing.reminderDate = reminderDate;
-			} else {
-				db.reminders.push({
-					id,
-					applicationId: app.id,
-					reminderDate,
-					reminderType,
-					completed: false,
-					createdAt: new Date(),
-				});
-			}
-		}
-	}
+function addUsualFollowUps(db: DemoDB) {
+	const missing = missingFollowUps(db.applications, db.reminders);
+	const createdAt = new Date();
+	db.reminders.push(...missing.map((item) => ({ ...item, createdAt })));
 	saveDB(db);
-	return json({ success: true });
+	return json({ created: missing.length });
 }
 
 function updateReminder(db: DemoDB, id: string, body: Body, complete: boolean) {
@@ -391,7 +367,7 @@ async function route(
 		case "POST reminders":
 			return createReminder(db, body);
 		case "PUT reminders":
-			return generateAutoReminders(db);
+			return addUsualFollowUps(db);
 		case "PATCH reminders/:id":
 			return updateReminder(db, id, body, false);
 		case "PATCH reminders/:id/complete":

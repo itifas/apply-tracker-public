@@ -24,3 +24,7 @@ export const STEPS = [
 	{ key: "step2Status", label: "Interview" },
 	{ key: "step3Status", label: "Final" },
 ] as const;
+
+export function plural(count: number, one: string, many = `${one}s`) {
+	return `${count} ${count === 1 ? one : many}`;
+}

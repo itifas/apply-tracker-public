@@ -31,6 +31,12 @@ export type ReminderRecord = {
 	createdAt: string;
 };
 
+/** A follow-up as the lists show it, with the application it belongs to. */
+export type FollowUp = ReminderRecord & {
+	company: string;
+	roleTitle: string;
+};
+
 export type DashboardMetrics = {
 	totalApplications: number;
 	interviewing: number;

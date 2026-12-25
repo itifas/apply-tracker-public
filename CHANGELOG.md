@@ -35,6 +35,9 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - A follow-up date chosen while adding an application now also shows up under Follow-ups.
 - Removed buttons that did nothing on an application's page (add note, update status, attachments).
 - Dates show the right day west of UTC too.
+- The Follow-ups page uses the new design: sorted by Overdue, Today, Tomorrow and Later, with a clear Done button, and done ones can be reopened. Follow-ups can also be added from an application's page.
+- "Add the usual follow-ups" replaces the switches that did nothing. It skips past dates and applications that ended, and never changes follow-ups you already have.
+- Saving a follow-up shows the reason when it fails.
 
 ## 0.1.2 (23 November 2026)
 
