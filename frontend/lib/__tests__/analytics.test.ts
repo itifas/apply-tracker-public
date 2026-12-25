@@ -5,6 +5,7 @@ import {
 	countByStatus,
 	hasReply,
 	percent,
+	ratesBySource,
 } from "@/lib/analytics";
 import type { ApplicationRecord } from "@/types/application";
 
@@ -66,5 +67,35 @@ describe("how far applications got", () => {
 
 	it("doesn't divide by zero", () => {
 		expect(percent(0, 0)).toBe(0);
+	});
+});
+
+describe("rates by source", () => {
+	const from = (source: string | null, steps?: string) => ({
+		...app("2026-03-01", steps),
+		source,
+	});
+
+	it("counts the same source once, however it is typed", () => {
+		expect(
+			ratesBySource([
+				from("LinkedIn", "Passed Pending Pending"),
+				from(" linkedin", "Rejected Pending Pending"),
+				from("LinkedIn"),
+				from(null),
+			]),
+		).toEqual([
+			{ source: "LinkedIn", total: 3, replies: 2, interviews: 1 },
+			{ source: "Not filled in", total: 1, replies: 0, interviews: 0 },
+		]);
+	});
+
+	it("adds up the smallest ones when there are many", () => {
+		const rows = ratesBySource(
+			Array.from({ length: 12 }, (_, i) => from(`Site ${i}`, "Rejected Pending Pending")),
+		);
+		expect(rows).toHaveLength(8);
+		expect(rows[7]).toEqual({ source: "5 others", total: 5, replies: 5, interviews: 0 });
+		expect(rows.reduce((sum, row) => sum + row.total, 0)).toBe(12);
 	});
 });
