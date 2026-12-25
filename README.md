@@ -41,7 +41,7 @@ Version **0.1.2**, an early public version. It works for day-to-day tracking on 
 | Desktop app | A folder on your computer | The same static build wrapped in Electron, with automatic updates from GitHub Releases |
 | Server version | PostgreSQL | Next.js with API routes, Prisma and login, run with Docker Compose |
 
-Built with Next.js 14, React 18, TypeScript, Tailwind CSS, Prisma, PostgreSQL 16, Recharts, Lucide icons, Electron and the Overpass typeface.
+Built with Next.js 14, React 18, TypeScript, Tailwind CSS, Prisma, PostgreSQL 16, Lucide icons, Electron and the Overpass typeface.
 
 ## Repository layout
 

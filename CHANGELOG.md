@@ -38,6 +38,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - The Follow-ups page uses the new design: sorted by Overdue, Today, Tomorrow and Later, with a clear Done button, and done ones can be reopened. Follow-ups can also be added from an application's page.
 - "Add the usual follow-ups" replaces the switches that did nothing. It skips past dates and applications that ended, and never changes follow-ups you already have.
 - Saving a follow-up shows the reason when it fails.
+- The Analytics page uses the new design and only shows numbers from your own applications: reply rate, offer rate, applications per month, how far they got and where they stand. The made-up activity heatmap, the offers line that was always 0 and the "above average" advice are gone.
 
 ## 0.1.2 (23 November 2026)
 
