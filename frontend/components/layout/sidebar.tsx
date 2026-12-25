@@ -11,6 +11,7 @@ const navItems = [
 	{ href: "/dashboard", label: "Dashboard" },
 	{ href: "/applications", label: "Applications" },
 	{ href: "/reminders", label: "Follow-ups" },
+	{ href: "/contacts", label: "Contacts" },
 	{ href: "/analytics", label: "Analytics" },
 	{ href: "/integrations/email", label: "Email" },
 	{ href: "/settings", label: "Settings" },

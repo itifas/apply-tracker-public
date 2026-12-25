@@ -45,6 +45,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Server version: the update adds one table and one column and keeps all existing data. Back up before updating, as always.
 - Save the job description and interview notes with an application, so you still have them when the posting is gone. Both are in the backup and the CSV file.
 - CSV import accepts notes of up to 50,000 characters (it was 5,000), so long notes survive an export and import.
+- New Contacts page: everyone you've entered as a contact, with their email or phone and the applications they belong to. It uses the contact fields you already have, so there's nothing to move.
 
 ## 0.1.2 (23 November 2026)
 
