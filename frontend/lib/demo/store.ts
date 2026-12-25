@@ -1,5 +1,5 @@
-import type { Application, Reminder } from "@prisma/client";
-import { ReminderType } from "@prisma/client";
+import type { Application, Reminder, StepChange } from "@prisma/client";
+import { ReminderType, StepStatus } from "@prisma/client";
 import { addDays } from "date-fns";
 import { getSampleApplications } from "@/lib/sample-data";
 import { computeFinalStatus } from "@/lib/status/status";
@@ -19,6 +19,7 @@ const UNREADABLE_KEY = "apply-tracker-demo-v1-unreadable";
 export type DemoDB = {
 	applications: Application[];
 	reminders: Reminder[];
+	stepChanges: StepChange[];
 };
 
 let memoryDB: DemoDB | null = null;
@@ -32,12 +33,13 @@ export function createId() {
 
 function seed(): DemoDB {
 	if (isDesktop) {
-		return { applications: [], reminders: [] };
+		return { applications: [], reminders: [], stepChanges: [] };
 	}
 
 	const now = new Date();
 	const applications: Application[] = [];
 	const reminders: Reminder[] = [];
+	const stepChanges: StepChange[] = [];
 
 	for (const input of getSampleApplications(now)) {
 		const application: Application = {
@@ -51,6 +53,21 @@ function seed(): DemoDB {
 		};
 		applications.push(application);
 
+		[input.step1Status, input.step2Status, input.step3Status].forEach(
+			(toStatus, index) => {
+				if (toStatus !== StepStatus.Pending) {
+					stepChanges.push({
+						id: createId(),
+						applicationId: application.id,
+						step: index + 1,
+						fromStatus: StepStatus.Pending,
+						toStatus,
+						changedAt: addDays(input.dateApplied, 3 * (index + 1)),
+					});
+				}
+			},
+		);
+
 		for (const [days, reminderType] of [
 			[3, ReminderType.FollowUp3Days],
 			[7, ReminderType.FollowUp7Days],
@@ -61,12 +78,13 @@ function seed(): DemoDB {
 				reminderDate: addDays(input.dateApplied, days),
 				reminderType,
 				completed: false,
+				completedAt: null,
 				createdAt: now,
 			});
 		}
 	}
 
-	return { applications, reminders };
+	return { applications, reminders, stepChanges };
 }
 
 const dateKeys = new Set([
@@ -75,6 +93,8 @@ const dateKeys = new Set([
 	"createdAt",
 	"updatedAt",
 	"reminderDate",
+	"completedAt",
+	"changedAt",
 ]);
 
 function revive(key: string, value: unknown) {
@@ -83,9 +103,21 @@ function revive(key: string, value: unknown) {
 		: value;
 }
 
-function isDemoDB(value: unknown): value is DemoDB {
+// Returns null when the data can't be used. Data saved by older versions lacks
+// the newer lists and fields, so those start empty.
+function readDemoDB(value: unknown): DemoDB | null {
 	const db = value as Partial<DemoDB> | null;
-	return Array.isArray(db?.applications) && Array.isArray(db?.reminders);
+	if (!Array.isArray(db?.applications) || !Array.isArray(db?.reminders)) {
+		return null;
+	}
+	return {
+		applications: db.applications,
+		reminders: db.reminders.map((reminder) => ({
+			...reminder,
+			completedAt: reminder.completedAt ?? null,
+		})),
+		stepChanges: Array.isArray(db.stepChanges) ? db.stepChanges : [],
+	};
 }
 
 // Data that can't be read is kept under another key before starting fresh, so
@@ -113,8 +145,8 @@ export function loadDB(): DemoDB {
 	}
 	if (raw) {
 		try {
-			const stored: unknown = JSON.parse(raw, revive);
-			if (isDemoDB(stored)) {
+			const stored = readDemoDB(JSON.parse(raw, revive));
+			if (stored) {
 				memoryDB = stored;
 				return stored;
 			}

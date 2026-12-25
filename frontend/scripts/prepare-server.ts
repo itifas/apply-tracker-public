@@ -19,6 +19,9 @@ const DB_PUSH_MIGRATIONS = [
 	"202605250002_replace_placeholder_password_hash",
 ];
 
+// The tables those migrations lead to. The current schema can have more.
+const DB_PUSH_SCHEMA = "prisma/db-push.prisma";
+
 class StartError extends Error {}
 
 const AFTER_EDIT =
@@ -85,7 +88,7 @@ function adoptExistingTables(applied: string[]) {
 		"--from-schema-datasource",
 		"prisma/schema.prisma",
 		"--to-schema-datamodel",
-		"prisma/schema.prisma",
+		DB_PUSH_SCHEMA,
 		"--exit-code",
 	);
 	if (status !== 0) {

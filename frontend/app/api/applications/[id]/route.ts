@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { toApplicationRecord } from "@/lib/mappers";
+import { toApplicationDetails, toApplicationRecord } from "@/lib/mappers";
+import { planStepChanges } from "@/lib/step-history";
 import { computeFinalStatus } from "@/lib/status/status";
 import { getCurrentUserId } from "@/lib/auth/server";
 import { parseApplicationChanges, readBody } from "@/lib/application-input";
@@ -18,6 +19,7 @@ export async function GET(
 
 	const app = await prisma.application.findFirst({
 		where: { id: params.id, userId },
+		include: { stepChanges: true },
 	});
 	if (!app) {
 		return NextResponse.json(
@@ -26,7 +28,7 @@ export async function GET(
 		);
 	}
 
-	return NextResponse.json(toApplicationRecord(app));
+	return NextResponse.json(toApplicationDetails(app, app));
 }
 
 export async function PUT(
@@ -40,6 +42,7 @@ export async function PUT(
 
 	const existing = await prisma.application.findFirst({
 		where: { id: params.id, userId },
+		include: { stepChanges: true },
 	});
 
 	if (!existing) {
@@ -54,11 +57,18 @@ export async function PUT(
 		return NextResponse.json({ error: changes.error }, { status: 400 });
 	}
 
+	const after = { ...existing, ...changes.data };
+	const history = planStepChanges(existing, after, existing.stepChanges);
 	const updated = await prisma.application.update({
 		where: { id: existing.id },
 		data: {
 			...changes.data,
-			finalStatus: computeFinalStatus({ ...existing, ...changes.data }),
+			finalStatus: computeFinalStatus(after),
+			// Saved together with the change itself, or not at all.
+			stepChanges: {
+				deleteMany: { id: { in: history.removeIds } },
+				create: history.add,
+			},
 		},
 	});
 

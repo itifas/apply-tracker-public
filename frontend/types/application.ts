@@ -22,12 +22,27 @@ export type ApplicationRecord = {
 	updatedAt: string;
 };
 
+export type StepChangeRecord = {
+	id: string;
+	/** 1 = Screen, 2 = Interview, 3 = Final */
+	step: number;
+	fromStatus: StepStatus;
+	toStatus: StepStatus;
+	changedAt: string;
+};
+
+/** One application with everything its own page shows. */
+export type ApplicationDetails = ApplicationRecord & {
+	stepChanges: StepChangeRecord[];
+};
+
 export type ReminderRecord = {
 	id: string;
 	applicationId: string;
 	reminderDate: string;
 	reminderType: ReminderType;
 	completed: boolean;
+	completedAt: string | null;
 	createdAt: string;
 };
 

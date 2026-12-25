@@ -41,6 +41,8 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - The Analytics page uses the new design and only shows numbers from your own applications: reply rate, offer rate, applications per month, how far they got and where they stand. The made-up activity heatmap, the offers line that was always 0 and the "above average" advice are gone.
 - Settings, Email, sign-in, error and "page not found" screens use the new design.
 - Removed example-only parts that didn't do anything: notification preferences, reminder defaults, keyboard shortcuts, the sample account, the sample emails and the bell in the top bar. Settings no longer says Gmail and Google Calendar are connected. Email, and Google and Outlook calendar sync, stay marked as coming soon.
+- Every application has a timeline: when you applied, when each step was passed or rejected, and when follow-ups were done. Changes are recorded from this version on; earlier ones show without a date. The timeline is part of the backup, and older backup files still restore.
+- Server version: the update adds one table and one column and keeps all existing data. Back up before updating, as always.
 
 ## 0.1.2 (23 November 2026)
 
