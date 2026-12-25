@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 			</p>
 			<p>
 				Because we never receive this data, we can&apos;t see it, share it or
-				recover it for you. Use Export in Settings to keep a copy.
+				recover it for you. Use Download backup in Settings to keep a copy.
 			</p>
 
 			<h2>What the hosting provider sees</h2>

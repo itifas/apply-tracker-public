@@ -3,12 +3,13 @@
 import { Download, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
+import { SettingsRow } from "@/components/settings/settings-row";
+import { secondaryButton } from "@/components/ui/styles";
 import { useToast } from "@/components/feedback/toast";
 import { BACKUP_TOO_LARGE, MAX_BACKUP_BYTES, backupFileName, parseBackup } from "@/lib/backup";
+import { downloadFile } from "@/lib/download";
 import { plural } from "@/lib/labels";
-
-const rowClass =
-	"flex w-full items-center justify-between rounded-lg border border-border p-3 transition-colors hover:bg-surfaceAlt";
+import { errorText } from "@/lib/send";
 
 type PendingRestore = {
 	fileName: string;
@@ -28,19 +29,12 @@ export function BackupRestore() {
 
 	async function downloadBackup() {
 		try {
-			const response = await fetch("/api/backup");
-			if (!response.ok) throw new Error();
-			const url = URL.createObjectURL(await response.blob());
-			const link = document.createElement("a");
-			link.href = url;
-			link.download = backupFileName();
-			link.click();
-			URL.revokeObjectURL(url);
+			await downloadFile("/api/backup", backupFileName());
 			toast.success("Backup downloaded", {
 				description: "Keep the file somewhere safe. Restore it here at any time.",
 			});
-		} catch {
-			toast.error("Backup failed", { description: "Please try again." });
+		} catch (reason) {
+			toast.error("Backup failed", { description: errorText(reason) });
 		}
 	}
 
@@ -110,68 +104,62 @@ export function BackupRestore() {
 
 	return (
 		<>
-			<button type="button" onClick={downloadBackup} className={rowClass}>
-				<div className="flex items-center gap-3">
-					<Download className="text-textSoft" size={20} aria-hidden="true" />
-					<div className="text-left">
-						<p className="text-sm font-medium text-textMain">Back up</p>
-						<p className="text-xs text-textSoft">
-							One file with every application, note and follow-up
-						</p>
-					</div>
-				</div>
-				<span className="text-sm font-medium text-primary">Download</span>
-			</button>
-
-			<button
-				type="button"
-				onClick={() => inputRef.current?.click()}
-				className={rowClass}
+			<SettingsRow
+				title="Back up"
+				description="One file with every application, note and follow-up."
 			>
-				<div className="flex items-center gap-3">
-					<Upload className="text-textSoft" size={20} aria-hidden="true" />
-					<div className="text-left">
-						<p className="text-sm font-medium text-textMain">
-							Restore from backup
-						</p>
-						<p className="text-xs text-textSoft">
-							Replace what&apos;s in the tracker with a backup file
-						</p>
-					</div>
-				</div>
-				<span className="text-sm font-medium text-primary">Choose file</span>
-			</button>
-			<input
-				ref={inputRef}
-				type="file"
-				accept="application/json,.json"
-				className="hidden"
-				aria-label="Backup file to restore"
-				onChange={chooseFile}
-			/>
-
-			<ConfirmationModal
-				isOpen={Boolean(pending)}
-				title="Restore this backup?"
-				confirmLabel="Replace and restore"
-				isLoading={restoring}
-				onCancel={() => setPending(null)}
-				onConfirm={confirmRestore}
+				<button
+					type="button"
+					onClick={downloadBackup}
+					className={secondaryButton}
+				>
+					<Download size={16} aria-hidden="true" />
+					Download backup
+				</button>
+			</SettingsRow>
+			<SettingsRow
+				title="Restore from backup"
+				description="Replaces what's in the tracker with a backup file. It shows what's in the file and asks first."
 			>
-				{pending && (
-					<>
-						<p>
-							<span className="font-medium text-textMain">{pending.fileName}</span>{" "}
-							has {plural(pending.applications, "application")} and{" "}
-							{plural(pending.reminders, "follow-up")}.
-						</p>
-						<p className="mt-2">
-							Everything currently in your tracker will be replaced. If you
-							might need it, cancel and download a backup first.
-						</p>
-					</>
-				)}
-			</ConfirmationModal>
+				<button
+					type="button"
+					onClick={() => inputRef.current?.click()}
+					className={secondaryButton}
+				>
+					<Upload size={16} aria-hidden="true" />
+					Choose file
+				</button>
+				<input
+					ref={inputRef}
+					type="file"
+					accept="application/json,.json"
+					className="hidden"
+					aria-label="Backup file to restore"
+					onChange={chooseFile}
+				/>
+				<ConfirmationModal
+					isOpen={Boolean(pending)}
+					title="Restore this backup?"
+					confirmLabel="Replace and restore"
+					isLoading={restoring}
+					onCancel={() => setPending(null)}
+					onConfirm={confirmRestore}
+				>
+					{pending && (
+						<>
+							<p>
+								<span className="font-medium text-textMain">{pending.fileName}</span>{" "}
+								has {plural(pending.applications, "application")} and{" "}
+								{plural(pending.reminders, "follow-up")}.
+							</p>
+							<p className="mt-2">
+								Everything currently in your tracker will be replaced. If you
+								might need it, cancel and download a backup first.
+							</p>
+						</>
+					)}
+				</ConfirmationModal>
+			</SettingsRow>
 		</>
 	);
 }

@@ -1,22 +1,19 @@
 "use client";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
+import { primaryButton } from "@/components/ui/styles";
 
 export default function Error({ reset }: { error: Error; reset: () => void }) {
 	return (
 		<AppShell>
-			<div className="mx-auto mt-20 max-w-xl rounded-2xl border border-border bg-surface p-8 text-center shadow-panel">
-				<h2 className="text-2xl font-semibold text-textMain">
-					Something went wrong
-				</h2>
-				<p className="mt-2 text-sm text-textSoft">
-					The page failed to load. Try again.
-				</p>
-				<button
-					className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-onPrimary transition hover:bg-primaryHover"
-					onClick={reset}
-				>
-					Retry
+			<div className="mx-auto max-w-6xl">
+				<PageHeader
+					title="Something went wrong"
+					description="This page couldn't be shown. Your data hasn't changed."
+				/>
+				<button type="button" className={primaryButton} onClick={reset}>
+					Try again
 				</button>
 			</div>
 		</AppShell>

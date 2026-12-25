@@ -2,8 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useComingSoon } from "@/components/feedback/in-progress";
-import { Bell, Menu, Search, Sun, Moon } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 
 type CurrentUser = {
@@ -24,7 +23,6 @@ export function Topbar({
 	const [mounted, setMounted] = useState(false);
 	const [search, setSearch] = useState("");
 	const router = useRouter();
-	const comingSoon = useComingSoon();
 
 	function handleSearch(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -98,15 +96,6 @@ export function Topbar({
 						) : (
 							<span className="block h-[18px] w-[18px]" aria-hidden="true" />
 						)}
-					</button>
-
-					<button
-						onClick={comingSoon("Notifications")}
-						title="Notifications (coming soon)"
-						aria-label="Notifications (coming soon)"
-						className="rounded-md p-2 text-textSoft transition-[background-color,color,transform] duration-150 ease-out hover:bg-surface hover:text-textMain active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary relative"
-					>
-						<Bell size={18} />
 					</button>
 
 					<div className="ml-1 flex items-center gap-3 border-l border-border pl-3 sm:ml-2 sm:pl-4">

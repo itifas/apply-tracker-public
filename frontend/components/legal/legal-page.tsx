@@ -19,10 +19,10 @@ export function LegalPage({
 						Apply Tracker
 					</Link>
 					<nav className="flex gap-5 text-sm">
-						<Link href="/privacy" className="text-textSoft hover:text-textMain">
+						<Link href="/privacy" className="py-1 text-textSoft hover:text-textMain">
 							Privacy
 						</Link>
-						<Link href="/terms" className="text-textSoft hover:text-textMain">
+						<Link href="/terms" className="py-1 text-textSoft hover:text-textMain">
 							Terms
 						</Link>
 					</nav>
