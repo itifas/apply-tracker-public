@@ -1,7 +1,6 @@
-import { ReminderType } from "@prisma/client";
-import { addDays } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { missingFollowUps } from "@/lib/follow-ups";
 import { toReminderRecord } from "@/lib/mappers";
 import { isReminderType, parseDate, readBody } from "@/lib/application-input";
 import { getCurrentUserId } from "@/lib/auth/server";
@@ -67,39 +66,21 @@ export async function POST(request: NextRequest) {
 	return NextResponse.json(toReminderRecord(reminder), { status: 201 });
 }
 
+/** Adds the usual follow-ups that are still missing. */
 export async function PUT() {
 	const userId = await getCurrentUserId();
 	if (!userId) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const applications = await prisma.application.findMany({ where: { userId } });
+	const [applications, reminders] = await Promise.all([
+		prisma.application.findMany({ where: { userId } }),
+		prisma.reminder.findMany({ where: { application: { userId } } }),
+	]);
+	const { count } = await prisma.reminder.createMany({
+		data: missingFollowUps(applications, reminders),
+		skipDuplicates: true,
+	});
 
-	for (const app of applications) {
-		const presets: Array<{ reminderType: ReminderType; days: number }> = [
-			{ reminderType: ReminderType.FollowUp3Days, days: 3 },
-			{ reminderType: ReminderType.FollowUp7Days, days: 7 },
-			{ reminderType: ReminderType.FollowUp14Days, days: 14 },
-			{ reminderType: ReminderType.Ghosted30Days, days: 30 },
-		];
-
-		for (const preset of presets) {
-			const reminderDate = addDays(app.dateApplied, preset.days);
-			await prisma.reminder.upsert({
-				where: {
-					id: `${app.id}-${preset.reminderType}`,
-				},
-				create: {
-					id: `${app.id}-${preset.reminderType}`,
-					applicationId: app.id,
-					reminderDate,
-					reminderType: preset.reminderType,
-					completed: false,
-				},
-				update: { reminderDate },
-			});
-		}
-	}
-
-	return NextResponse.json({ success: true });
+	return NextResponse.json({ created: count });
 }

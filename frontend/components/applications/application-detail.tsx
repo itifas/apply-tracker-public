@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { BackToList } from "@/components/applications/back-to-list";
 import { DeleteApplication } from "@/components/applications/delete-application";
 import { EditApplication } from "@/components/applications/edit-application";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { StepSelect, useSaveStep } from "@/components/applications/step-selects";
 import { RouteTrack } from "@/components/dashboard/route-map";
+import { FollowUpDialog } from "@/components/follow-ups/follow-up-dialog";
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorNotice, LoadingNotice } from "@/components/ui/notices";
 import { PageHeader } from "@/components/ui/page-header";
@@ -57,6 +58,7 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 	>("loading");
 	const [editing, setEditing] = useState(false);
 	const [deleting, setDeleting] = useState(false);
+	const [addingFollowUp, setAddingFollowUp] = useState(false);
 
 	const load = useCallback(async () => {
 		if (!id) {
@@ -262,12 +264,22 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 										: "None yet."}
 								</p>
 							)}
-							<Link
-								href="/reminders"
-								className={`${textLink} mt-3 inline-flex min-h-[32px] items-center`}
-							>
-								Open follow-ups
-							</Link>
+							<div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+								<button
+									type="button"
+									onClick={() => setAddingFollowUp(true)}
+									className={secondaryButton}
+								>
+									<Plus size={16} aria-hidden="true" />
+									Add follow-up
+								</button>
+								<Link
+									href="/reminders"
+									className={`${textLink} inline-flex min-h-[32px] items-center`}
+								>
+									See all follow-ups
+								</Link>
+							</div>
 						</Panel>
 					</div>
 
@@ -285,6 +297,13 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 				<EditApplication
 					application={application}
 					onClose={() => setEditing(false)}
+					onSaved={load}
+				/>
+			)}
+			{addingFollowUp && (
+				<FollowUpDialog
+					applications={[application]}
+					onClose={() => setAddingFollowUp(false)}
 					onSaved={load}
 				/>
 			)}

@@ -5,6 +5,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { ConfirmationModal } from "@/components/feedback/confirmation-modal";
 import { useToast } from "@/components/feedback/toast";
 import { BACKUP_TOO_LARGE, MAX_BACKUP_BYTES, backupFileName, parseBackup } from "@/lib/backup";
+import { plural } from "@/lib/labels";
 
 const rowClass =
 	"flex w-full items-center justify-between rounded-lg border border-border p-3 transition-colors hover:bg-surfaceAlt";
@@ -15,10 +16,6 @@ type PendingRestore = {
 	applications: number;
 	reminders: number;
 };
-
-function plural(count: number, word: string) {
-	return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
 
 // Settings > Data & Privacy: download one backup file, or restore one.
 // Restoring replaces what's in the tracker, so it asks first and shows what
