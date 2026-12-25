@@ -32,23 +32,12 @@ export function computeFinalStatus(input: StatusInput): FinalStatus {
 	return daysSinceApply >= 30 ? FinalStatus.Ghosted : FinalStatus.Applied;
 }
 
-export function statusColorClass(status: StepStatus | FinalStatus): string {
-	switch (status) {
-		case StepStatus.Passed:
-			return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
-		case StepStatus.Pending:
-			return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
-		case StepStatus.Rejected:
-		case FinalStatus.Rejected:
-			return "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30";
-		case FinalStatus.Ghosted:
-			return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30";
-		case FinalStatus.OFFER:
-			return "bg-yellow-500/20 text-yellow-800 dark:text-yellow-300 border-yellow-500/30";
-		case FinalStatus.Interviewing:
-			return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30";
-		case FinalStatus.Applied:
-		default:
-			return "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30";
-	}
+/**
+ * The status as of today. The stored one is from the last save, so an
+ * application that has since passed 30 days would still say Applied.
+ */
+export function withCurrentStatus<T extends StatusInput>(
+	application: T,
+): T & { finalStatus: FinalStatus } {
+	return { ...application, finalStatus: computeFinalStatus(application) };
 }

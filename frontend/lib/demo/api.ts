@@ -6,7 +6,7 @@ import { planCSVImport } from "@/lib/csv-import";
 import { LINK_ERROR, linkToStore } from "@/lib/links";
 import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
-import { computeFinalStatus } from "@/lib/status/status";
+import { withCurrentStatus } from "@/lib/status/status";
 import { backupFileName, buildBackup, parseBackup } from "@/lib/backup";
 import { buildReminderICS } from "@/services/calendar/ics";
 import { calendarIntegrationStubs } from "@/services/calendar/ics";
@@ -60,10 +60,6 @@ function stepStatus(value: unknown, fallback: StepStatus) {
 	return value === undefined || value === null || value === ""
 		? fallback
 		: normalizeStepStatus(String(value));
-}
-
-function withFinalStatus(app: Application): Application {
-	return { ...app, finalStatus: computeFinalStatus(app) };
 }
 
 function byDate<T>(get: (item: T) => Date, direction: "asc" | "desc" = "asc") {
@@ -133,7 +129,7 @@ function createApplication(db: DemoDB, body: Body) {
 	}
 
 	const now = new Date();
-	const application = withFinalStatus({
+	const application = withCurrentStatus({
 		id: createId(),
 		userId: DEMO_USER_ID,
 		company,
@@ -211,7 +207,7 @@ function updateApplication(db: DemoDB, id: string, body: Body) {
 	updated.step2Status = stepStatus(body.step2Status, existing.step2Status);
 	updated.step3Status = stepStatus(body.step3Status, existing.step3Status);
 
-	db.applications[index] = withFinalStatus(updated);
+	db.applications[index] = withCurrentStatus(updated);
 	saveDB(db);
 	return json(toApplicationRecord(db.applications[index]));
 }
@@ -339,7 +335,7 @@ function importCSV(db: DemoDB, body: Body) {
 	const now = new Date();
 	for (const { application } of plan.applications) {
 		db.applications.push(
-			withFinalStatus({
+			withCurrentStatus({
 				...application,
 				id: createId(),
 				userId: DEMO_USER_ID,
@@ -441,7 +437,7 @@ async function route(
 ): Promise<Response> {
 	// Refresh derived statuses (e.g. Ghosted after 30 days) on every request.
 	const db = loadDB();
-	db.applications = db.applications.map(withFinalStatus);
+	db.applications = db.applications.map(withCurrentStatus);
 
 	const segments = path.replace(/^\/api\//, "").split("/").filter(Boolean);
 	const [resource, id, action] = segments;
