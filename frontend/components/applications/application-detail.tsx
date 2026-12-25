@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { BackToList } from "@/components/applications/back-to-list";
+import { ContactInfo } from "@/components/applications/contact-info";
 import { DeleteApplication } from "@/components/applications/delete-application";
 import { EditApplication } from "@/components/applications/edit-application";
 import { StatusBadge } from "@/components/applications/status-badge";
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/styles";
 import { REMINDER_LABELS, STEPS } from "@/lib/labels";
 import { recallListQuery } from "@/lib/list-filters";
-import { toContactLink, toWebUrl } from "@/lib/links";
+import { toWebUrl } from "@/lib/links";
 import { buildTimeline } from "@/lib/timeline";
 import { formatDate } from "@/lib/utils/date";
 import type { ApplicationDetails, ReminderRecord } from "@/types/application";
@@ -141,7 +142,6 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 	}
 
 	const postingUrl = toWebUrl(application.applicationLink);
-	const contactLink = toContactLink(application.contactInfo);
 
 	return (
 		<AppShell>
@@ -231,19 +231,7 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 								)}
 								{application.contactInfo && (
 									<Fact label="Contact details">
-										{contactLink ? (
-											<a
-												href={contactLink.href}
-												{...(contactLink.kind === "web"
-													? { target: "_blank", rel: "noopener noreferrer" }
-													: {})}
-												className="inline-block min-h-[24px] text-primary underline-offset-4 hover:underline"
-											>
-												{application.contactInfo}
-											</a>
-										) : (
-											application.contactInfo
-										)}
+										<ContactInfo info={application.contactInfo} />
 									</Fact>
 								)}
 							</dl>
