@@ -1,12 +1,12 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { StepStatus } from "@prisma/client";
+import { BackToList } from "@/components/applications/back-to-list";
 import { AppShell } from "@/components/layout/app-shell";
 import { useToast } from "@/components/feedback/toast";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export default function NewApplicationPage() {
 	const router = useRouter();
@@ -49,13 +49,7 @@ export default function NewApplicationPage() {
 			<div className="mx-auto max-w-4xl space-y-6">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 					<div>
-						<Link
-							href="/applications"
-							className="mb-2 inline-flex items-center gap-1 text-sm font-medium text-textSoft transition-colors hover:text-primary"
-						>
-							<ArrowLeft size={16} />
-							Back to Applications
-						</Link>
+						<BackToList className="mb-2 inline-flex items-center gap-1 text-sm font-medium text-textSoft transition-colors hover:text-primary" />
 						<h1 className="text-2xl font-semibold text-textMain">
 							Create Application
 						</h1>

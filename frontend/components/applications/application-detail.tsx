@@ -5,13 +5,13 @@ import { useComingSoon } from "@/components/feedback/in-progress";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { BackToList } from "@/components/applications/back-to-list";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { toContactLink, toWebUrl } from "@/lib/links";
 import { formatDate } from "@/lib/utils/date";
 import { ApplicationRecord } from "@/types/application";
 import {
 	AlertCircle,
-	ArrowLeft,
 	Calendar,
 	DollarSign,
 	ExternalLink,
@@ -156,10 +156,7 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 							<RefreshCw size={16} />
 							Retry
 						</button>
-						<Link href="/applications" className={neutralButtonClass}>
-							<ArrowLeft size={16} />
-							Back to Applications
-						</Link>
+						<BackToList className={neutralButtonClass} />
 					</div>
 				</div>
 			</AppShell>
@@ -181,10 +178,7 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 							</p>
 						</div>
 					</div>
-					<Link href="/applications" className={neutralButtonClass}>
-						<ArrowLeft size={16} />
-						Back to Applications
-					</Link>
+					<BackToList className={neutralButtonClass} />
 				</div>
 			</AppShell>
 		);
@@ -201,13 +195,7 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 		<AppShell>
 			<div className="space-y-6">
 				<div className="space-y-4">
-					<Link
-						href="/applications"
-						className="inline-flex items-center gap-2 text-sm font-medium text-textSoft transition-colors hover:text-primary"
-					>
-						<ArrowLeft size={16} />
-						Back to Applications
-					</Link>
+					<BackToList className="inline-flex items-center gap-2 text-sm font-medium text-textSoft transition-colors hover:text-primary" />
 					<div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 						<div>
 							<h1 className="text-2xl font-semibold text-textMain">
