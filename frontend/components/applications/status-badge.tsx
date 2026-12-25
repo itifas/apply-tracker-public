@@ -1,4 +1,5 @@
 import { FinalStatus, StepStatus } from "@prisma/client";
+import { STATUS_LABELS } from "@/lib/labels";
 
 const colorMap: Record<string, string> = {
 	// Final Status colors
@@ -10,12 +11,6 @@ const colorMap: Record<string, string> = {
 	// Step Status colors
 	Pending: "bg-surfaceAlt text-textSoft border-border",
 	Passed: "bg-surfaceAlt text-success border-border",
-};
-
-// Plain-language names, matching the dashboard.
-const labelMap: Record<string, string> = {
-	OFFER: "Offer",
-	Ghosted: "No reply",
 };
 
 export function StatusBadge({
@@ -34,7 +29,7 @@ export function StatusBadge({
 		<span
 			className={`inline-flex items-center rounded-full border font-medium ${sizeClasses} ${colorClass}`}
 		>
-			{labelMap[status] ?? status}
+			{STATUS_LABELS[status as FinalStatus] ?? status}
 		</span>
 	);
 }

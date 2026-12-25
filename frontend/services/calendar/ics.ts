@@ -1,9 +1,11 @@
+import type { FinalStatus, ReminderType } from "@prisma/client";
 import { format } from "date-fns";
+import { REMINDER_LABELS, STATUS_LABELS } from "@/lib/labels";
 
 type ReminderWithApplication = {
 	id: string;
 	reminderDate: Date;
-	reminderType: string;
+	reminderType: ReminderType;
 	application: {
 		id: string;
 		company: string;
@@ -14,7 +16,7 @@ type ReminderWithApplication = {
 		contactPerson: string | null;
 		contactInfo: string | null;
 		notes: string | null;
-		finalStatus: string;
+		finalStatus: FinalStatus;
 		step1Status: string;
 		step2Status: string;
 		step3Status: string;
@@ -26,7 +28,25 @@ function escapeICS(value: string): string {
 		.replace(/\\/g, "\\\\")
 		.replace(/,/g, "\\,")
 		.replace(/;/g, "\\;")
-		.replace(/\n/g, "\\n");
+		.replace(/\r\n|\r|\n/g, "\\n");
+}
+
+// RFC 5545: lines are at most 75 bytes; longer ones continue on the next line
+// after a space. Never splits a character, so Greek text and emoji survive.
+function foldLine(line: string): string {
+	const encoder = new TextEncoder();
+	let folded = "";
+	let length = 0;
+	for (const character of line) {
+		const size = encoder.encode(character).length;
+		if (length + size > 75) {
+			folded += "\r\n ";
+			length = 1;
+		}
+		folded += character;
+		length += size;
+	}
+	return folded;
 }
 
 export function buildReminderICS(reminders: ReminderWithApplication[]): string {
@@ -37,10 +57,12 @@ export function buildReminderICS(reminders: ReminderWithApplication[]): string {
 		"CALSCALE:GREGORIAN",
 	];
 
-	const body = reminders.map((reminder) => {
+	// UTC, as calendar apps require: 20260131T093000Z
+	const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+
+	const body = reminders.flatMap((reminder) => {
 		const app = reminder.application;
 		const start = format(new Date(reminder.reminderDate), "yyyyMMdd");
-		const stamp = format(new Date(), "yyyyMMdd'T'HHmmss'X'");
 
 		// Build summary: "Follow up: {company} — {roleTitle}"
 		const summary = escapeICS(
@@ -51,12 +73,12 @@ export function buildReminderICS(reminders: ReminderWithApplication[]): string {
 		const descriptionParts: string[] = [
 			`Company: ${app.company}`,
 			`Role: ${app.roleTitle}`,
-			`Reminder Type: ${reminder.reminderType}`,
+			`Follow-up: ${REMINDER_LABELS[reminder.reminderType]}`,
 			`Application Date: ${format(new Date(app.dateApplied), "yyyy-MM-dd")}`,
-			`Final Status: ${app.finalStatus}`,
-			`Step 1: ${app.step1Status}`,
-			`Step 2: ${app.step2Status}`,
-			`Step 3: ${app.step3Status}`,
+			`Status: ${STATUS_LABELS[app.finalStatus]}`,
+			`Screen: ${app.step1Status}`,
+			`Interview: ${app.step2Status}`,
+			`Final: ${app.step3Status}`,
 		];
 
 		if (app.applicationLink) {
@@ -92,10 +114,12 @@ export function buildReminderICS(reminders: ReminderWithApplication[]): string {
 
 		eventLines.push("END:VEVENT");
 
-		return eventLines.join("\r\n");
+		return eventLines;
 	});
 
-	return [...header, ...body, "END:VCALENDAR"].join("\r\n");
+	return [...header, ...body, "END:VCALENDAR"]
+		.map((line) => `${foldLine(line)}\r\n`)
+		.join("");
 }
 
 export const calendarIntegrationStubs = {

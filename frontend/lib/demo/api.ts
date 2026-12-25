@@ -427,7 +427,7 @@ async function route(
 			);
 			return file(
 				buildReminderICS(reminders),
-				"text/calendar",
+				"text/calendar; charset=utf-8",
 				"apply-tracker-reminders.ics",
 			);
 		}

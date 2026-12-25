@@ -6,6 +6,8 @@ import { differenceInCalendarDays, format } from "date-fns";
 import { Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { RouteMap } from "@/components/dashboard/route-map";
+import { REMINDER_LABELS } from "@/lib/labels";
+import type { ReminderType } from "@prisma/client";
 import type { ApplicationRecord } from "@/types/application";
 
 type Reminder = {
@@ -13,7 +15,7 @@ type Reminder = {
 	company: string;
 	roleTitle: string;
 	reminderDate: string;
-	reminderType: string;
+	reminderType: ReminderType;
 	completed: boolean;
 };
 
@@ -26,14 +28,6 @@ type DashboardResponse = {
 		ghosted: number;
 		successRate: number;
 	};
-};
-
-const REMINDER_LABELS: Record<string, string> = {
-	FollowUp3Days: "3-day follow-up",
-	FollowUp7Days: "1-week follow-up",
-	FollowUp14Days: "2-week follow-up",
-	Ghosted30Days: "30-day check-in",
-	Custom: "Follow-up",
 };
 
 const primaryButton =
@@ -242,8 +236,7 @@ export function DashboardView() {
 															{reminder.company}
 														</span>
 														<span className="block truncate text-sm text-textSoft">
-															{REMINDER_LABELS[reminder.reminderType] ??
-																"Follow-up"}{" "}
+															{REMINDER_LABELS[reminder.reminderType]}{" "}
 															for {reminder.roleTitle}
 														</span>
 													</span>
