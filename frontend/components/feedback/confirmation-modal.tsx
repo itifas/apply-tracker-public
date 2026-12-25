@@ -3,6 +3,12 @@
 import { Loader2 } from "lucide-react";
 import { ReactNode, useId } from "react";
 import { Dialog } from "@/components/feedback/dialog";
+import {
+	dangerButton,
+	panel,
+	panelTitle,
+	secondaryButton,
+} from "@/components/ui/styles";
 
 type ConfirmationModalProps = {
 	isOpen: boolean;
@@ -39,18 +45,18 @@ export function ConfirmationModal({
 			labelledBy={titleId}
 			onClose={onCancel}
 			busy={isLoading}
-			className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5 text-textMain shadow-panel sm:p-6"
+			className={`${panel} max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 text-textMain shadow-panel sm:p-6`}
 		>
-			<h2 id={titleId} className="text-lg font-semibold">
+			<h2 id={titleId} className={panelTitle}>
 				{title}
 			</h2>
 			<div className="mt-2 text-sm leading-6 text-textSoft">{children}</div>
-			<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+			<div className="mt-6 flex flex-wrap justify-end gap-2">
 				<button
 					type="button"
 					data-initial-focus
 					onClick={onCancel}
-					className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-textMain transition-colors hover:bg-surfaceAlt disabled:opacity-70"
+					className={secondaryButton}
 					disabled={isLoading}
 				>
 					{cancelLabel}
@@ -58,7 +64,7 @@ export function ConfirmationModal({
 				<button
 					type="button"
 					onClick={onConfirm}
-					className="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-medium text-onPrimary transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+					className={dangerButton}
 					disabled={isLoading || confirmDisabled}
 				>
 					{isLoading && <Loader2 size={16} className="animate-spin" />}
