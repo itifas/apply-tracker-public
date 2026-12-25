@@ -24,6 +24,8 @@ function application(overrides: Partial<Application> = {}): Application {
 		nextFollowUp: new Date("2026-01-22T00:00:00.000Z"),
 		notes: 'Said "we will call you".\r\nSecond line, with a comma\nThird line',
 		source: "LinkedIn",
+		jobDescription: "- Tests\n- Reviews, \"small\" ones\n\n" + "x".repeat(20_000),
+		interviewNotes: "=1+1 on the whiteboard",
 		createdAt: date,
 		updatedAt: date,
 		...overrides,
@@ -47,6 +49,8 @@ describe("export then import", () => {
 				contactPerson: "=HYPERLINK(\"https://evil.example.com\")",
 				nextFollowUp: null,
 				notes: null,
+				jobDescription: null,
+				interviewNotes: null,
 				step1Status: "Rejected",
 			}),
 		];
@@ -75,6 +79,8 @@ describe("export then import", () => {
 				nextFollowUp: app.nextFollowUp,
 				notes: app.notes,
 				source: app.source,
+				jobDescription: app.jobDescription,
+				interviewNotes: app.interviewNotes,
 			})),
 		);
 	});

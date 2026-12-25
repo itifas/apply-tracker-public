@@ -46,6 +46,8 @@ function seed(): DemoDB {
 			id: createId(),
 			userId: DEMO_USER_ID,
 			...input,
+			jobDescription: input.jobDescription ?? null,
+			interviewNotes: input.interviewNotes ?? null,
 			finalStatus: computeFinalStatus(input),
 			nextFollowUp: addDays(now, 3),
 			createdAt: input.dateApplied,

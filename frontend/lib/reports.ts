@@ -27,6 +27,8 @@ const csvHeaders = [
 	"nextFollowUp",
 	"notes",
 	"source",
+	"jobDescription",
+	"interviewNotes",
 	"createdAt",
 	"updatedAt",
 ];
@@ -54,6 +56,8 @@ export function buildApplicationsCSV(applications: Application[]): string {
 		app.nextFollowUp?.toISOString() ?? "",
 		app.notes ?? "",
 		app.source ?? "",
+		app.jobDescription ?? "",
+		app.interviewNotes ?? "",
 		app.createdAt.toISOString(),
 		app.updatedAt.toISOString(),
 	]);

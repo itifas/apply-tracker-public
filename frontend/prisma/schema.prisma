@@ -70,6 +70,8 @@ model Application {
   nextFollowUp    DateTime?
   notes           String?
   source          String?
+  jobDescription  String?
+  interviewNotes  String?
   reminders       Reminder[]
   stepChanges     StepChange[]
   createdAt       DateTime    @default(now())

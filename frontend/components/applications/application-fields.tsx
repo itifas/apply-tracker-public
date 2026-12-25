@@ -14,6 +14,16 @@ const TEXT_FIELDS = [
 	{ name: "contactInfo", label: "Contact email or phone" },
 ] as const;
 
+const LONG_FIELDS = [
+	{ name: "notes", label: "Notes" },
+	{ name: "interviewNotes", label: "Interview notes" },
+	{
+		name: "jobDescription",
+		label: "Job description",
+		help: "Paste the text here: the posting is often gone by the time you're invited.",
+	},
+] as const;
+
 /** Today in the person's own time zone, as a date input wants it. */
 export function todayInput(now = new Date()) {
 	const pad = (value: number) => String(value).padStart(2, "0");
@@ -86,15 +96,25 @@ export function ApplicationFields({
 					))}
 				</div>
 			</fieldset>
-			<label className="block md:col-span-2">
-				<span className={fieldLabel}>Notes</span>
-				<textarea
-					name="notes"
-					rows={5}
-					defaultValue={application?.notes ?? ""}
-					className={field}
-				/>
-			</label>
+			{LONG_FIELDS.map((item) => (
+				<label key={item.name} className="block md:col-span-2">
+					<span className={fieldLabel}>{item.label}</span>
+					{"help" in item && (
+						<span
+							id={`${item.name}-help`}
+							className="-mt-1 mb-1.5 block text-sm text-textSoft"
+						>
+							{item.help}
+						</span>
+					)}
+					<textarea
+						name={item.name}
+						rows={4}
+						defaultValue={application?.[item.name] ?? ""}
+						className={field}
+					/>
+				</label>
+			))}
 		</div>
 	);
 }

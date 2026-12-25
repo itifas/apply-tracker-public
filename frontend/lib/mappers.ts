@@ -24,6 +24,9 @@ export function toApplicationRecord(
 		finalStatus: computeFinalStatus(application),
 		notes: application.notes,
 		source: application.source,
+		// Missing in demo and desktop data saved by older versions.
+		jobDescription: application.jobDescription ?? null,
+		interviewNotes: application.interviewNotes ?? null,
 		daysSinceApply: getDaysSinceApply(application.dateApplied),
 		dateApplied: application.dateApplied.toISOString(),
 		nextFollowUp: application.nextFollowUp?.toISOString() ?? null,
