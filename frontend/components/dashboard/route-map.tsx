@@ -215,6 +215,56 @@ function Track({ route, row }: { route: Route; row: number }) {
 	);
 }
 
+/** The same as the line, in words. */
+function progressText(app: ApplicationRecord) {
+	const route = routeFor(app);
+	const station = STATIONS[route.reached].toLowerCase();
+	const progress =
+		route.end === "offer"
+			? "reached the offer stage"
+			: route.end === "rejected"
+				? `was rejected at the ${station} stage`
+				: route.end === "ghosted"
+					? "has had no reply"
+					: `is at the ${station} stage`;
+	return `${app.company} ${progress}.`;
+}
+
+function StationNames({ className = "" }: { className?: string }) {
+	return (
+		<div className={`relative mx-4 h-5 text-[13px] text-textSoft ${className}`}>
+			{STATIONS.map((station, index) => (
+				<span
+					key={station}
+					className="absolute -translate-x-1/2 whitespace-nowrap"
+					style={{ left: pct(index) }}
+				>
+					{station}
+				</span>
+			))}
+		</div>
+	);
+}
+
+/** The line of one application, with the station names above it. */
+export function RouteTrack({
+	application,
+}: {
+	application: ApplicationRecord;
+}) {
+	return (
+		<div className="route-static">
+			<div aria-hidden="true">
+				<StationNames className="max-[400px]:text-[11px]" />
+			</div>
+			<div className="mx-4">
+				<Track route={routeFor(application)} row={0} />
+			</div>
+			<p className="sr-only">{progressText(application)}</p>
+		</div>
+	);
+}
+
 export function RouteMap({
 	applications,
 	limit = 8,
@@ -232,32 +282,13 @@ export function RouteMap({
 				aria-hidden="true"
 			>
 				<span />
-				<div className="relative mx-4 h-5">
-					{STATIONS.map((station, index) => (
-						<span
-							key={station}
-							className="absolute -translate-x-1/2 whitespace-nowrap"
-							style={{ left: pct(index) }}
-						>
-							{station}
-						</span>
-					))}
-				</div>
+				<StationNames />
 				<span />
 			</div>
 
 			<ul className="divide-y divide-border border-t border-border">
 				{rows.map((app, row) => {
 					const route = routeFor(app);
-					const progress =
-						route.end === "offer"
-							? "reached the offer stage"
-							: route.end === "rejected"
-								? `was rejected at the ${STATIONS[route.reached].toLowerCase()} stage`
-								: route.end === "ghosted"
-									? "has had no reply"
-									: `is at the ${STATIONS[route.reached].toLowerCase()} stage`;
-
 					return (
 						<li key={app.id}>
 							<Link
@@ -274,9 +305,7 @@ export function RouteMap({
 								</span>
 								<span className="mx-4 block">
 									<Track route={route} row={row} />
-									<span className="sr-only">
-										{app.company} {progress}.
-									</span>
+									<span className="sr-only">{progressText(app)}</span>
 								</span>
 								<span
 									className="text-sm font-semibold tabular-nums md:text-right"

@@ -17,3 +17,10 @@ export const REMINDER_LABELS: Record<ReminderType, string> = {
 	Ghosted30Days: "30-day check-in",
 	Custom: "Follow-up",
 };
+
+/** The interview steps, in order, named like the stations on the route map. */
+export const STEPS = [
+	{ key: "step1Status", label: "Screen" },
+	{ key: "step2Status", label: "Interview" },
+	{ key: "step3Status", label: "Final" },
+] as const;

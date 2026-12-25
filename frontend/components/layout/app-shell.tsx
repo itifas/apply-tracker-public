@@ -21,13 +21,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 				<main tabIndex={-1} className="outline-none min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
 					<div className="p-4 sm:p-6 lg:p-10">{children}</div>
 				</main>
-				<footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-4 text-xs text-textSoft sm:px-10">
+				<footer className="flex flex-wrap items-center justify-between gap-x-3 border-t border-border px-4 py-2.5 text-xs text-textSoft sm:px-10">
 					<span>{`© ${year} Iakovos Tifas. Open source under the MIT License.`}</span>
 					<nav aria-label="Legal" className="flex gap-5">
-						<Link href="/privacy" className="hover:text-textMain">
+						<Link href="/privacy" className="py-1.5 hover:text-textMain">
 							Privacy
 						</Link>
-						<Link href="/terms" className="hover:text-textMain">
+						<Link href="/terms" className="py-1.5 hover:text-textMain">
 							Terms
 						</Link>
 					</nav>
