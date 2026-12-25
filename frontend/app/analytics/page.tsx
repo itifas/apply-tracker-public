@@ -19,8 +19,10 @@ import {
 	countByMonth,
 	countByStage,
 	countByStatus,
+	hasInterview,
 	hasReply,
 	percent,
+	ratesBySource,
 } from "@/lib/analytics";
 import { plural } from "@/lib/labels";
 import type { ApplicationRecord } from "@/types/application";
@@ -89,9 +91,7 @@ function Numbers({ applications }: { applications: ApplicationRecord[] }) {
 	const offers = applications.filter(
 		(app) => app.finalStatus === "OFFER",
 	).length;
-	const waiting = applications.filter(
-		(app) => app.finalStatus === "Applied",
-	).length;
+	const interviews = applications.filter(hasInterview).length;
 	const period = appliedBetween(applications);
 	const months = countByMonth(applications);
 
@@ -103,14 +103,14 @@ function Numbers({ applications }: { applications: ApplicationRecord[] }) {
 			detail: `${plural(replies, "reply", "replies")} to ${plural(total, "application")}`,
 		},
 		{
+			label: "Interview rate",
+			value: `${percent(interviews, total)}%`,
+			detail: `${interviews} passed the screen`,
+		},
+		{
 			label: "Offer rate",
 			value: `${percent(offers, total)}%`,
 			detail: plural(offers, "offer"),
-		},
-		{
-			label: "Still waiting",
-			value: waiting,
-			detail: "Applied, no answer yet",
 		},
 	];
 
@@ -166,7 +166,61 @@ function Numbers({ applications }: { applications: ApplicationRecord[] }) {
 						/>
 					</section>
 				</div>
+
+				<SourceRates applications={applications} />
 			</div>
 		</>
+	);
+}
+
+function SourceRates({ applications }: { applications: ApplicationRecord[] }) {
+	const rate = (part: number, total: number) => (
+		<td className="py-3 pl-4 text-right tabular-nums">
+			<span className="font-bold text-textMain">{percent(part, total)}%</span>
+			<span className="block text-textSoft">{part}</span>
+		</td>
+	);
+
+	return (
+		<section className={`${panel} ${panelPadding}`}>
+			<h2 className={panelTitle}>Where replies come from</h2>
+			<p className="mt-1 text-sm text-textSoft">
+				By where you found the job. With only a few applications, a rate can
+				change a lot from one reply to the next.
+			</p>
+			<table className="mt-4 w-full text-left text-sm">
+				<thead>
+					<tr className="border-b border-border text-textSoft [&>th]:pb-2 [&>th]:font-semibold">
+						<th scope="col">Found on</th>
+						<th scope="col" className="pl-4 text-right">
+							Sent
+						</th>
+						<th scope="col" className="pl-4 text-right">
+							Replies
+						</th>
+						<th scope="col" className="pl-4 text-right">
+							Interviews
+						</th>
+					</tr>
+				</thead>
+				<tbody className="divide-y divide-border">
+					{ratesBySource(applications).map((row) => (
+						<tr key={row.source} className="align-top">
+							<th
+								scope="row"
+								className="break-words py-3 font-semibold text-textMain [overflow-wrap:anywhere]"
+							>
+								{row.source}
+							</th>
+							<td className="py-3 pl-4 text-right tabular-nums text-textMain">
+								{row.total}
+							</td>
+							{rate(row.replies, row.total)}
+							{rate(row.interviews, row.total)}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</section>
 	);
 }

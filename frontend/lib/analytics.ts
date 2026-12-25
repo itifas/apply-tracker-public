@@ -16,6 +16,47 @@ export function hasReply(app: ApplicationRecord) {
 	);
 }
 
+/** Invited further: the first step was passed. */
+export function hasInterview(app: ApplicationRecord) {
+	return app.step1Status === StepStatus.Passed;
+}
+
+const MAX_SOURCES = 8;
+
+/** Replies and interviews for each place applications were found. */
+export function ratesBySource(applications: ApplicationRecord[]) {
+	type Row = { source: string; total: number; replies: number; interviews: number };
+	const rows = new Map<string, Row>();
+	for (const app of applications) {
+		const source = app.source?.trim() || "Not filled in";
+		const key = source.toLowerCase();
+		const row = rows.get(key) ?? { source, total: 0, replies: 0, interviews: 0 };
+		row.total += 1;
+		row.replies += Number(hasReply(app));
+		row.interviews += Number(hasInterview(app));
+		rows.set(key, row);
+	}
+
+	const sorted = Array.from(rows.values()).sort(
+		(a, b) => b.total - a.total || a.source.localeCompare(b.source),
+	);
+	if (sorted.length <= MAX_SOURCES) {
+		return sorted;
+	}
+	const rest = sorted.slice(MAX_SOURCES - 1);
+	const sum = (key: "total" | "replies" | "interviews") =>
+		rest.reduce((result, row) => result + row[key], 0);
+	return [
+		...sorted.slice(0, MAX_SOURCES - 1),
+		{
+			source: `${rest.length} others`,
+			total: sum("total"),
+			replies: sum("replies"),
+			interviews: sum("interviews"),
+		},
+	];
+}
+
 /** How many applications were sent in each of the last 12 months. */
 export function countByMonth(applications: ApplicationRecord[], now = new Date()) {
 	const counts = new Map<string, number>();
