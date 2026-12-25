@@ -46,7 +46,7 @@ export async function GET() {
 	return new NextResponse(ics, {
 		status: 200,
 		headers: {
-			"Content-Type": "text/calendar",
+			"Content-Type": "text/calendar; charset=utf-8",
 			"Content-Disposition": "attachment; filename=apply-tracker-reminders.ics",
 		},
 	});

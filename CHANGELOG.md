@@ -30,6 +30,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Restore is safer: a backup made by the app always restores, whatever the length of the notes (files up to 50 MB). If the browser storage is full, the change is refused with a message and the earlier data stays. Stored data that can't be read is set aside instead of overwritten.
 - Server version: applications without an answer change to No reply after 30 days by themselves, everywhere. Before, the status stayed at Applied until the next edit.
 - Server version: a missing company or an invalid date gets a clear message instead of a server error. Every version now checks applications and follow-ups with the same rules.
+- The calendar file follows the iCalendar standard: valid time stamps, folded long lines, and plain names for statuses and follow-ups.
 
 ## 0.1.2 (23 November 2026)
 
