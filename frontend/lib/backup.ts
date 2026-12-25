@@ -1,4 +1,4 @@
-import type { Application, Reminder } from "@prisma/client";
+import type { Application, Reminder, StepChange } from "@prisma/client";
 import { FinalStatus, ReminderType, StepStatus } from "@prisma/client";
 import { z } from "zod";
 import { computeFinalStatus } from "@/lib/status/status";
@@ -24,7 +24,15 @@ type BackupReminder = {
 	reminderDate: string;
 	reminderType: ReminderType;
 	completed: boolean;
+	completedAt: string | null;
 	createdAt: string;
+};
+
+type BackupStepChange = {
+	step: number;
+	fromStatus: StepStatus;
+	toStatus: StepStatus;
+	changedAt: string;
 };
 
 type BackupApplication = {
@@ -46,6 +54,7 @@ type BackupApplication = {
 	createdAt: string;
 	updatedAt: string;
 	reminders: BackupReminder[];
+	stepChanges: BackupStepChange[];
 };
 
 export type BackupFile = {
@@ -59,23 +68,35 @@ export function backupFileName(date = new Date()): string {
 	return `apply-tracker-backup-${date.toISOString().slice(0, 10)}.json`;
 }
 
-export function buildBackup(
-	applications: Application[],
-	reminders: Reminder[],
-	now = new Date(),
-): BackupFile {
-	const byApplication = new Map<string, Reminder[]>();
-	for (const reminder of reminders) {
-		const list = byApplication.get(reminder.applicationId) ?? [];
-		list.push(reminder);
-		byApplication.set(reminder.applicationId, list);
+/** Everything a person has in the tracker, as rows. */
+export type TrackerData = {
+	applications: Application[];
+	reminders: Reminder[];
+	stepChanges: StepChange[];
+};
+
+function groupByApplication<T extends { applicationId: string }>(rows: T[]) {
+	const groups = new Map<string, T[]>();
+	for (const row of rows) {
+		const group = groups.get(row.applicationId);
+		if (group) {
+			group.push(row);
+		} else {
+			groups.set(row.applicationId, [row]);
+		}
 	}
+	return (applicationId: string) => groups.get(applicationId) ?? [];
+}
+
+export function buildBackup(data: TrackerData, now = new Date()): BackupFile {
+	const remindersOf = groupByApplication(data.reminders);
+	const stepChangesOf = groupByApplication(data.stepChanges);
 
 	return {
 		format: BACKUP_FORMAT,
 		version: BACKUP_VERSION,
 		exportedAt: now.toISOString(),
-		applications: applications.map((app) => ({
+		applications: data.applications.map((app) => ({
 			company: app.company,
 			roleTitle: app.roleTitle,
 			location: app.location,
@@ -93,11 +114,18 @@ export function buildBackup(
 			source: app.source,
 			createdAt: app.createdAt.toISOString(),
 			updatedAt: app.updatedAt.toISOString(),
-			reminders: (byApplication.get(app.id) ?? []).map((reminder) => ({
+			reminders: remindersOf(app.id).map((reminder) => ({
 				reminderDate: reminder.reminderDate.toISOString(),
 				reminderType: reminder.reminderType,
 				completed: reminder.completed,
+				completedAt: reminder.completedAt?.toISOString() ?? null,
 				createdAt: reminder.createdAt.toISOString(),
+			})),
+			stepChanges: stepChangesOf(app.id).map((change) => ({
+				step: change.step,
+				fromStatus: change.fromStatus,
+				toStatus: change.toStatus,
+				changedAt: change.changedAt.toISOString(),
 			})),
 		})),
 	};
@@ -112,7 +140,15 @@ const reminderSchema = z.object({
 	reminderDate: isoDate,
 	reminderType: z.nativeEnum(ReminderType),
 	completed: z.boolean().default(false),
+	completedAt: isoDate.nullable().default(null),
 	createdAt: isoDate.optional(),
+});
+
+const stepChangeSchema = z.object({
+	step: z.number().int().min(1).max(3),
+	fromStatus: z.nativeEnum(StepStatus),
+	toStatus: z.nativeEnum(StepStatus),
+	changedAt: isoDate,
 });
 
 const applicationSchema = z.object({
@@ -133,6 +169,8 @@ const applicationSchema = z.object({
 	createdAt: isoDate.optional(),
 	updatedAt: isoDate.optional(),
 	reminders: z.array(reminderSchema).default([]),
+	// Files from before the timeline don't have these.
+	stepChanges: z.array(stepChangeSchema).default([]),
 });
 
 const backupSchema = z.object({
@@ -145,6 +183,7 @@ const backupSchema = z.object({
 /** An application ready to save, without ids (the store makes new ones). */
 export type RestoredApplication = Omit<Application, "id" | "userId"> & {
 	reminders: Array<Omit<Reminder, "id" | "applicationId">>;
+	stepChanges: Array<Omit<StepChange, "id" | "applicationId">>;
 };
 
 export type RestorePlan =
@@ -212,10 +251,35 @@ export function parseBackup(input: unknown): RestorePlan {
 				reminderDate: new Date(reminder.reminderDate),
 				reminderType: reminder.reminderType,
 				completed: reminder.completed,
+				completedAt: reminder.completedAt
+					? new Date(reminder.completedAt)
+					: null,
 				createdAt: reminder.createdAt ? new Date(reminder.createdAt) : now,
+			})),
+			stepChanges: app.stepChanges.map((change) => ({
+				...change,
+				changedAt: new Date(change.changedAt),
 			})),
 		};
 	});
 
 	return { ok: true, applications, reminderCount };
+}
+
+/** The rows to save for a checked backup. Every row gets a new id. */
+export function toTrackerData(
+	applications: RestoredApplication[],
+	userId: string,
+	createId: () => string,
+): TrackerData {
+	const data: TrackerData = { applications: [], reminders: [], stepChanges: [] };
+	for (const { reminders, stepChanges, ...application } of applications) {
+		const applicationId = createId();
+		const own = <T,>(rows: T[]) =>
+			rows.map((row) => ({ ...row, id: createId(), applicationId }));
+		data.applications.push({ ...application, id: applicationId, userId });
+		data.reminders.push(...own(reminders));
+		data.stepChanges.push(...own(stepChanges));
+	}
+	return data;
 }

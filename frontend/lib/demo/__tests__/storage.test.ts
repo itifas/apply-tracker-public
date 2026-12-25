@@ -57,6 +57,24 @@ describe("demo and desktop: browser storage", () => {
 		expect(JSON.parse(storage.data.get(KEY) ?? "").applications).toHaveLength(1);
 	});
 
+	it("opens data saved by an older version without losing anything", async () => {
+		const { stepChanges, ...old } = store.loadDB();
+		expect(stepChanges.length).toBeGreaterThan(0);
+		old.reminders.forEach((reminder) => delete (reminder as Partial<typeof reminder>).completedAt);
+		const id = old.applications[0].id;
+		const raw = JSON.stringify(old);
+		store.resetDB();
+		storage.data.set(KEY, raw);
+
+		const response = await send("PUT", `/api/applications/${id}`, { step3Status: "Rejected" });
+		expect(response.status).toBe(200);
+		const details = await (await send("GET", `/api/applications/${id}`)).json();
+		expect(details.stepChanges).toMatchObject([{ step: 3, toStatus: "Rejected" }]);
+		expect(store.loadDB().applications).toHaveLength(old.applications.length);
+		expect(store.loadDB().reminders).toHaveLength(old.reminders.length);
+		expect(storage.data.has(`${KEY}-unreadable`)).toBe(false);
+	});
+
 	it("sets unreadable data aside instead of overwriting it", () => {
 		for (const raw of ["{broken", '{"applications":5}']) {
 			storage.data.clear();

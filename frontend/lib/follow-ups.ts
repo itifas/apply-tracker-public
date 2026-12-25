@@ -41,6 +41,7 @@ export function missingFollowUps(
 				reminderDate: addDays(app.dateApplied, days),
 				reminderType,
 				completed: false,
+				completedAt: null,
 			})),
 		)
 		.filter(
@@ -48,6 +49,23 @@ export function missingFollowUps(
 				!known.has(item.id) &&
 				item.reminderDate.toISOString().slice(0, 10) >= today,
 		);
+}
+
+/** The fields to save when a follow-up is marked done or not done. */
+export function completion(
+	reminder: Pick<Reminder, "completed" | "completedAt">,
+	completed: boolean,
+	now = new Date(),
+) {
+	return {
+		completed,
+		// Marking it done twice keeps the first date.
+		completedAt: completed
+			? reminder.completed
+				? reminder.completedAt
+				: now
+			: null,
+	};
 }
 
 export type FollowUpGroup = "overdue" | "today" | "tomorrow" | "later" | "done";

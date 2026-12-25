@@ -18,7 +18,10 @@ vi.mock("@/lib/db", () => ({
 	prisma: {
 		application: {
 			create: vi.fn(async ({ data }) => (saved.push(data), row(data))),
-			findFirst: vi.fn(async () => row({ applicationLink: "https://example.com/old" })),
+			findFirst: vi.fn(async () => ({
+				...row({ applicationLink: "https://example.com/old" }),
+				stepChanges: [],
+			})),
 			update: vi.fn(async ({ data }) => (saved.push(data), row(data))),
 		},
 	},

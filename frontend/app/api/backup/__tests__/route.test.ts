@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 // In-memory stand-in for Prisma with two users. Fake data only.
 type Row = Record<string, unknown> & { id: string };
-const db = { applications: [] as Row[], reminders: [] as Row[] };
+const db = { applications: [] as Row[], reminders: [] as Row[], stepChanges: [] as Row[] };
 let currentUser: string | null = "user_a";
 
 const ownerOf = (reminder: Row) =>
@@ -34,10 +34,20 @@ vi.mock("@/lib/db", () => ({
 			deleteMany: ({ where }: { where: { userId: string } }) => () => {
 				const before = db.applications.length;
 				db.applications = db.applications.filter((app) => app.userId !== where.userId);
+				db.stepChanges = db.stepChanges.filter(ownerOf); // Like the database's cascade.
 				return { count: before - db.applications.length };
 			},
 			createMany: ({ data }: { data: Row[] }) => () => {
 				db.applications.push(...data);
+				return { count: data.length };
+			},
+		},
+		stepChange: {
+			findMany: vi.fn(async ({ where }: { where: { application: { userId: string } } }) =>
+				db.stepChanges.filter((change) => ownerOf(change) === where.application.userId),
+			),
+			createMany: ({ data }: { data: Row[] }) => () => {
+				db.stepChanges.push(...data);
 				return { count: data.length };
 			},
 		},
@@ -106,6 +116,9 @@ describe("/api/backup", () => {
 			{ id: "r1", applicationId: "a1", reminderDate: new Date("2026-01-18"), reminderType: "FollowUp3Days", completed: false, createdAt: new Date("2026-01-15") },
 			{ id: "r3", applicationId: "b1", reminderDate: new Date("2026-01-18"), reminderType: "FollowUp3Days", completed: false, createdAt: new Date("2026-01-15") },
 		];
+		db.stepChanges = ["a1", "b1"].map((applicationId) => ({
+			id: `s-${applicationId}`, applicationId, step: 1, fromStatus: "Pending", toStatus: "Passed", changedAt: new Date("2026-01-20"),
+		}));
 	});
 
 	it("backs up only the current user's data", async () => {
@@ -127,7 +140,11 @@ describe("/api/backup", () => {
 		expect(mine[0].id).not.toBe("a1");
 		expect(db.reminders.filter((r) => r.applicationId === mine[0].id)).toHaveLength(1);
 
+		expect(db.stepChanges).toHaveLength(2);
+		expect(db.stepChanges.find((s) => s.applicationId === mine[0].id)).toMatchObject({ step: 1, toStatus: "Passed" });
+
 		// user_b untouched
+		expect(db.stepChanges.find((s) => s.id === "s-b1")).toBeDefined();
 		expect(db.applications.find((a) => a.id === "b1")?.company).toBe("Other Example");
 		expect(db.reminders.find((r) => r.id === "r3")).toBeDefined();
 	});

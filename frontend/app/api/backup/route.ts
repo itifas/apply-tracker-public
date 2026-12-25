@@ -8,11 +8,12 @@ import {
 	backupFileName,
 	buildBackup,
 	parseBackup,
+	toTrackerData,
 } from "@/lib/backup";
 
 export const dynamic = "force-dynamic";
 
-// GET: download a backup of the signed-in user's applications and reminders.
+// GET: download a backup of the signed-in user's applications and everything in them.
 export async function GET() {
 	const userId = await getCurrentUserId();
 	if (!userId) {
@@ -27,9 +28,17 @@ export async function GET() {
 		where: { application: { userId } },
 		orderBy: { reminderDate: "asc" },
 	});
+	const stepChanges = await prisma.stepChange.findMany({
+		where: { application: { userId } },
+		orderBy: { changedAt: "asc" },
+	});
 
 	return new NextResponse(
-		JSON.stringify(buildBackup(applications, reminders), null, 2),
+		JSON.stringify(
+			buildBackup({ applications, reminders, stepChanges }),
+			null,
+			2,
+		),
 		{
 			status: 200,
 			headers: {
@@ -77,25 +86,19 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ error: plan.error }, { status: 400 });
 	}
 
-	const applicationRows = [];
-	const reminderRows = [];
-	for (const { reminders, ...application } of plan.applications) {
-		const id = randomUUID();
-		applicationRows.push({ ...application, id, userId });
-		for (const reminder of reminders) {
-			reminderRows.push({ ...reminder, id: randomUUID(), applicationId: id });
-		}
-	}
+	const data = toTrackerData(plan.applications, userId, randomUUID);
 
 	await prisma.$transaction([
+		// Deleting an application also deletes its step changes.
 		prisma.reminder.deleteMany({ where: { application: { userId } } }),
 		prisma.application.deleteMany({ where: { userId } }),
-		prisma.application.createMany({ data: applicationRows }),
-		prisma.reminder.createMany({ data: reminderRows }),
+		prisma.application.createMany({ data: data.applications }),
+		prisma.reminder.createMany({ data: data.reminders }),
+		prisma.stepChange.createMany({ data: data.stepChanges }),
 	]);
 
 	return NextResponse.json({
-		restoredApplications: applicationRows.length,
-		restoredReminders: reminderRows.length,
+		restoredApplications: data.applications.length,
+		restoredReminders: data.reminders.length,
 	});
 }

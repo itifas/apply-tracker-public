@@ -110,7 +110,7 @@ It changes only that password. Changing `SEED_PASSWORD` has no effect on an exis
 
 ### Tables without migration history
 
-Older versions ran `prisma db push` when the migrations failed, which leaves tables without a record of the migrations. If those tables match this version, the first start records the migrations and changes nothing else. If they don't match, the app doesn't start, prints the differences and leaves the tables alone. Keep your backup and [open an issue](https://github.com/itifas/apply-tracker-public/issues) with the printed differences, without your data.
+Older versions ran `prisma db push` when the migrations failed, which leaves tables without a record of the migrations. If those tables are what those versions made (`frontend/prisma/db-push.prisma`), the first start records the old migrations and then applies the newer ones. If they don't match, the app doesn't start, prints the differences and leaves the tables alone. Keep your backup and [open an issue](https://github.com/itifas/apply-tracker-public/issues) with the printed differences, without your data.
 
 ### If a migration fails
 

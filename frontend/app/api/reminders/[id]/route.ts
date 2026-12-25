@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isReminderType, parseDate, readBody } from "@/lib/application-input";
+import { completion } from "@/lib/follow-ups";
 import { getCurrentUserId } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import { toReminderRecord } from "@/lib/mappers";
@@ -43,7 +44,7 @@ export async function PATCH(
 				? { reminderType: body.reminderType }
 				: {}),
 			...(body.completed !== undefined
-				? { completed: Boolean(body.completed) }
+				? completion(reminder, Boolean(body.completed))
 				: {}),
 		},
 	});

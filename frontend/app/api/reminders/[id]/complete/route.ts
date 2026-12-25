@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { readBody } from "@/lib/application-input";
+import { completion } from "@/lib/follow-ups";
 import { getCurrentUserId } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,6 @@ export async function PATCH(
 	const body = await readBody(request);
 	const reminder = await prisma.reminder.findFirst({
 		where: { id: params.id, application: { userId } },
-		select: { id: true },
 	});
 	if (!reminder) {
 		return NextResponse.json({ error: "Reminder not found" }, { status: 404 });
@@ -25,7 +25,7 @@ export async function PATCH(
 
 	const updated = await prisma.reminder.update({
 		where: { id: reminder.id },
-		data: { completed: body.completed === undefined ? true : Boolean(body.completed) },
+		data: completion(reminder, body.completed === undefined || Boolean(body.completed)),
 	});
 
 	return NextResponse.json({

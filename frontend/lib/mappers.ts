@@ -1,6 +1,10 @@
-import { Application, Reminder } from "@prisma/client";
+import type { Application, Reminder, StepChange } from "@prisma/client";
 import { computeFinalStatus, getDaysSinceApply } from "./status/status";
-import { ApplicationRecord, ReminderRecord } from "@/types/application";
+import type {
+	ApplicationDetails,
+	ApplicationRecord,
+	ReminderRecord,
+} from "@/types/application";
 
 export function toApplicationRecord(
 	application: Application,
@@ -28,12 +32,29 @@ export function toApplicationRecord(
 	};
 }
 
+export function toApplicationDetails(
+	application: Application,
+	{ stepChanges }: { stepChanges: StepChange[] },
+): ApplicationDetails {
+	return {
+		...toApplicationRecord(application),
+		stepChanges: stepChanges.map((change) => ({
+			id: change.id,
+			step: change.step,
+			fromStatus: change.fromStatus,
+			toStatus: change.toStatus,
+			changedAt: change.changedAt.toISOString(),
+		})),
+	};
+}
+
 export function toReminderRecord(reminder: Reminder): ReminderRecord {
 	return {
 		id: reminder.id,
 		applicationId: reminder.applicationId,
 		reminderType: reminder.reminderType,
 		completed: reminder.completed,
+		completedAt: reminder.completedAt?.toISOString() ?? null,
 		reminderDate: reminder.reminderDate.toISOString(),
 		createdAt: reminder.createdAt.toISOString(),
 	};

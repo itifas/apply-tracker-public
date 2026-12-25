@@ -10,6 +10,7 @@ import { EditApplication } from "@/components/applications/edit-application";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { StepSelect, useSaveStep } from "@/components/applications/step-selects";
 import { RouteTrack } from "@/components/dashboard/route-map";
+import { Timeline } from "@/components/applications/timeline";
 import { FollowUpDialog } from "@/components/follow-ups/follow-up-dialog";
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorNotice, LoadingNotice } from "@/components/ui/notices";
@@ -24,8 +25,9 @@ import {
 import { REMINDER_LABELS, STEPS } from "@/lib/labels";
 import { recallListQuery } from "@/lib/list-filters";
 import { toContactLink, toWebUrl } from "@/lib/links";
+import { buildTimeline } from "@/lib/timeline";
 import { formatDate } from "@/lib/utils/date";
-import type { ApplicationRecord, ReminderRecord } from "@/types/application";
+import type { ApplicationDetails, ReminderRecord } from "@/types/application";
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
 	return (
@@ -49,7 +51,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 export function ApplicationDetail({ id }: { id: string | null }) {
 	const router = useRouter();
-	const [application, setApplication] = useState<ApplicationRecord | null>(
+	const [application, setApplication] = useState<ApplicationDetails | null>(
 		null,
 	);
 	const [reminders, setReminders] = useState<ReminderRecord[]>([]);
@@ -283,13 +285,18 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 						</Panel>
 					</div>
 
-					<Panel title="Notes">
-						<p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-textMain">
-							{application.notes || (
-								<span className="text-textSoft">No notes yet.</span>
-							)}
-						</p>
-					</Panel>
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<Panel title="Notes">
+							<p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-textMain">
+								{application.notes || (
+									<span className="text-textSoft">No notes yet.</span>
+								)}
+							</p>
+						</Panel>
+						<Panel title="Timeline">
+							<Timeline entries={buildTimeline(application, reminders)} />
+						</Panel>
+					</div>
 				</div>
 			</div>
 

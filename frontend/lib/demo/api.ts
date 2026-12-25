@@ -6,11 +6,21 @@ import {
 	parseNewApplication,
 } from "@/lib/application-input";
 import { planCSVImport } from "@/lib/csv-import";
-import { missingFollowUps } from "@/lib/follow-ups";
-import { toApplicationRecord, toReminderRecord } from "@/lib/mappers";
+import { completion, missingFollowUps } from "@/lib/follow-ups";
+import {
+	toApplicationDetails,
+	toApplicationRecord,
+	toReminderRecord,
+} from "@/lib/mappers";
 import { buildApplicationsCSV, buildDashboardSummary } from "@/lib/reports";
 import { withCurrentStatus } from "@/lib/status/status";
-import { backupFileName, buildBackup, parseBackup } from "@/lib/backup";
+import {
+	backupFileName,
+	buildBackup,
+	parseBackup,
+	toTrackerData,
+} from "@/lib/backup";
+import { planStepChanges } from "@/lib/step-history";
 import { buildReminderICS } from "@/services/calendar/ics";
 import { calendarIntegrationStubs } from "@/services/calendar/ics";
 import { emailIntegrationStubs } from "@/services/email/provider";
@@ -130,13 +140,30 @@ function updateApplication(db: DemoDB, id: string, body: Body) {
 		return json({ error: changes.error }, 400);
 	}
 
-	db.applications[index] = withCurrentStatus({
-		...db.applications[index],
+	const before = db.applications[index];
+	const now = new Date();
+	const after = withCurrentStatus({
+		...before,
 		...changes.data,
-		updatedAt: new Date(),
+		updatedAt: now,
 	});
+	const history = planStepChanges(
+		before,
+		after,
+		db.stepChanges.filter((change) => change.applicationId === id),
+		now,
+	);
+	db.applications[index] = after;
+	db.stepChanges = [
+		...db.stepChanges.filter((change) => !history.removeIds.includes(change.id)),
+		...history.add.map((change) => ({
+			...change,
+			id: createId(),
+			applicationId: id,
+		})),
+	];
 	saveDB(db);
-	return json(toApplicationRecord(db.applications[index]));
+	return json(toApplicationRecord(after));
 }
 
 function deleteApplication(db: DemoDB, id: string) {
@@ -145,6 +172,7 @@ function deleteApplication(db: DemoDB, id: string) {
 	}
 	db.applications = db.applications.filter((app) => app.id !== id);
 	db.reminders = db.reminders.filter((r) => r.applicationId !== id);
+	db.stepChanges = db.stepChanges.filter((c) => c.applicationId !== id);
 	saveDB(db);
 	return json({ success: true });
 }
@@ -175,6 +203,7 @@ function createReminder(db: DemoDB, body: Body) {
 		reminderDate,
 		reminderType: body.reminderType,
 		completed: false,
+		completedAt: null,
 		createdAt: new Date(),
 	};
 	db.reminders.push(reminder);
@@ -200,7 +229,13 @@ function updateReminder(db: DemoDB, id: string, body: Body, complete: boolean) {
 	}
 
 	if (complete) {
-		reminder.completed = body.completed === undefined ? true : Boolean(body.completed);
+		Object.assign(
+			reminder,
+			completion(
+				reminder,
+				body.completed === undefined || Boolean(body.completed),
+			),
+		);
 		saveDB(db);
 		return json({ id: reminder.id, completed: reminder.completed });
 	}
@@ -216,7 +251,7 @@ function updateReminder(db: DemoDB, id: string, body: Body, complete: boolean) {
 		reminder.reminderType = body.reminderType;
 	}
 	if (body.completed !== undefined) {
-		reminder.completed = Boolean(body.completed);
+		Object.assign(reminder, completion(reminder, Boolean(body.completed)));
 	}
 	saveDB(db);
 	return json({
@@ -261,6 +296,7 @@ function deleteAllData(db: DemoDB, body: Body) {
 	const deletedReminders = db.reminders.length;
 	db.applications = [];
 	db.reminders = [];
+	db.stepChanges = [];
 	saveDB(db);
 	return json({ deletedApplications, deletedReminders });
 }
@@ -283,33 +319,23 @@ function downloadBackup(db: DemoDB) {
 		byDate((a) => a.dateApplied, "desc"),
 	);
 	return file(
-		JSON.stringify(buildBackup(applications, db.reminders), null, 2),
+		JSON.stringify(buildBackup({ ...db, applications }), null, 2),
 		"application/json; charset=utf-8",
 		backupFileName(),
 	);
 }
 
-function restoreBackup(db: DemoDB, body: Body) {
+function restoreBackup(body: Body) {
 	const plan = parseBackup(body);
 	if (!plan.ok) {
 		return json({ error: plan.error }, 400);
 	}
 
-	const applications: Application[] = [];
-	const reminders: Reminder[] = [];
-	for (const { reminders: appReminders, ...application } of plan.applications) {
-		const id = createId();
-		applications.push({ ...application, id, userId: DEMO_USER_ID });
-		for (const reminder of appReminders) {
-			reminders.push({ ...reminder, id: createId(), applicationId: id });
-		}
-	}
-	db.applications = applications;
-	db.reminders = reminders;
-	saveDB(db);
+	const data = toTrackerData(plan.applications, DEMO_USER_ID, createId);
+	saveDB(data);
 	return json({
-		restoredApplications: applications.length,
-		restoredReminders: reminders.length,
+		restoredApplications: data.applications.length,
+		restoredReminders: data.reminders.length,
 	});
 }
 
@@ -355,7 +381,15 @@ async function route(
 			return createApplication(db, body);
 		case "GET applications/:id": {
 			const app = db.applications.find((item) => item.id === id);
-			return app ? json(toApplicationRecord(app)) : notFound("Application");
+			return app
+				? json(
+						toApplicationDetails(app, {
+							stepChanges: db.stepChanges.filter(
+								(change) => change.applicationId === app.id,
+							),
+						}),
+					)
+				: notFound("Application");
 		}
 		case "PUT applications/:id":
 			return updateApplication(db, id, body);
@@ -383,7 +417,7 @@ async function route(
 		case "GET backup":
 			return downloadBackup(db);
 		case "POST backup":
-			return restoreBackup(db, body);
+			return restoreBackup(body);
 		case "GET export/:id": {
 			if (id === "csv") {
 				const apps = [...db.applications].sort(
