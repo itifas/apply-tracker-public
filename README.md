@@ -22,15 +22,18 @@ The release page has install steps for each system. Builds aren't code-signed ye
 
 ## Status
 
-Version **0.1.2**, an early public version. It works for day-to-day tracking on a desktop-sized screen; the phone layout and some settings are still being built. See the [changelog](CHANGELOG.md) for what changed in each version.
+The latest desktop release is **0.1.2**, an early public version. The web demo and this repository are ahead of it: everything under "Unreleased" in the [changelog](CHANGELOG.md) comes to the desktop app with the next release.
 
 ## Features
 
-- Applications with company, role, location, link, contact, salary, source, notes and dates.
+- Applications with company, role, location, link, contact, salary, source, dates, notes, interview notes and the saved job description.
 - Three interview steps per application (screen, interview, final). The overall status is worked out from them: Applied, Interviewing, Offer, Rejected, or No reply after 30 days.
-- Dashboard route map, due follow-ups and totals; analytics charts.
-- Follow-up reminders with preset intervals, exported to any calendar as an `.ics` file.
-- CSV import and export, one-file backup and restore, and search across applications.
+- Dashboard with a route map, due follow-ups and totals.
+- A timeline for every application, and a contacts page.
+- Follow-ups with preset intervals, exported to any calendar as an `.ics` file.
+- Analytics: reply, interview and offer rates, by month, stage and source.
+- One-file backup and restore, CSV import and export, and delete all data.
+- Search, filters and sorting; layouts for phones and desktop screens.
 - Light and dark themes with several color palettes.
 
 ## Three ways to run it
@@ -82,7 +85,7 @@ cp backend/config/.env.example backend/config/.env
 docker compose up -d --build   # http://localhost:3001
 ```
 
-There is no default password. The app doesn't start until `AUTH_SECRET` is set to your own random value and, for a new database, `SEED_PASSWORD` to your own password; `docker compose logs app` says what is missing. The first start creates the account `SEED_USERNAME` (`it` unless you change it) and sample applications. Later starts never change your data. More commands are in [backend/README.md](backend/README.md).
+There is no default password. The app doesn't start until `AUTH_SECRET` is set to your own random value and, for a new database, `SEED_PASSWORD` to your own password; `docker compose logs app` says what is missing. The first start creates the account `SEED_USERNAME` (`it` unless you change it) and sample applications. Later starts keep your data; an update can add tables or columns to it. More commands are in [backend/README.md](backend/README.md).
 
 **Upgrading an existing install**
 
@@ -128,9 +131,13 @@ Work is grouped into [milestones](https://github.com/itifas/apply-tracker-public
 
 ## Known limitations
 
-- Email integration and Google/Outlook calendar sync are not built yet; those screens are labelled as in progress.
-- The layout is made for desktop-sized screens; phones come in phase 1.
-- Calendar export creates all-day events, because reminders have no time of day yet.
+- Email integration and Google/Outlook calendar sync are not built yet; those screens are marked as coming soon.
+- Calendar export creates all-day events, because follow-ups have no time of day, and a downloaded file doesn't update itself.
+- One contact per application.
+- The timeline starts with the version that added it; steps changed before that have no date.
+- CSV files hold applications only. Use a backup to keep follow-ups and timelines too.
+- The web demo and the desktop app are limited by the browser's storage, usually about 5 million characters. The app says so when it's full.
+- The desktop builds aren't code-signed, and macOS updates are manual.
 
 ## Contributing, security and privacy
 
