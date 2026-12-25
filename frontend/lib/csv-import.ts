@@ -24,6 +24,7 @@ const IGNORED_COLUMNS = [
 ] as const;
 
 const SHORT = 200;
+const LONG = 50_000;
 
 const optionalText = (max: number) =>
 	z
@@ -67,8 +68,10 @@ const importRowSchema = z.object({
 		.string()
 		.optional()
 		.refine((value) => !value || isDate(value), "is not a valid date"),
-	notes: optionalText(5000),
+	notes: optionalText(LONG),
 	source: optionalText(SHORT),
+	jobDescription: optionalText(LONG),
+	interviewNotes: optionalText(LONG),
 });
 
 export type ImportedApplication = {
@@ -86,6 +89,8 @@ export type ImportedApplication = {
 	nextFollowUp: Date | null;
 	notes: string | null;
 	source: string | null;
+	jobDescription: string | null;
+	interviewNotes: string | null;
 };
 
 export interface ImportSummary {
@@ -192,6 +197,8 @@ export function planCSVImport(
 			nextFollowUp: data.nextFollowUp ? new Date(data.nextFollowUp) : null,
 			notes: data.notes,
 			source: data.source,
+			jobDescription: data.jobDescription,
+			interviewNotes: data.interviewNotes,
 		};
 
 		const key = dedupeKey(application);

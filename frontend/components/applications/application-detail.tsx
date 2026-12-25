@@ -49,6 +49,14 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 	);
 }
 
+function LongText({ text }: { text: string }) {
+	return (
+		<p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-textMain">
+			{text}
+		</p>
+	);
+}
+
 export function ApplicationDetail({ id }: { id: string | null }) {
 	const router = useRouter();
 	const [application, setApplication] = useState<ApplicationDetails | null>(
@@ -285,14 +293,30 @@ export function ApplicationDetail({ id }: { id: string | null }) {
 						</Panel>
 					</div>
 
-					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-						<Panel title="Notes">
-							<p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-textMain">
-								{application.notes || (
-									<span className="text-textSoft">No notes yet.</span>
-								)}
-							</p>
-						</Panel>
+					<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+						<div className="min-w-0 space-y-6">
+							<Panel title="Notes">
+								<LongText text={application.notes ?? "No notes yet."} />
+							</Panel>
+							{application.interviewNotes && (
+								<Panel title="Interview notes">
+									<LongText text={application.interviewNotes} />
+								</Panel>
+							)}
+							{application.jobDescription && (
+								<Panel title="Job description">
+									{/* Often long: scrolls in place, also with the keyboard. */}
+									<div
+										role="region"
+										aria-label="Job description text"
+										tabIndex={0}
+										className="max-h-96 overflow-y-auto rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+									>
+										<LongText text={application.jobDescription} />
+									</div>
+								</Panel>
+							)}
+						</div>
 						<Panel title="Timeline">
 							<Timeline entries={buildTimeline(application, reminders)} />
 						</Panel>

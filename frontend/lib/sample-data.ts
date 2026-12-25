@@ -18,6 +18,10 @@ export function getSampleApplications(now: Date = new Date()) {
 			step3Status: StepStatus.Pending,
 			notes: "Phone screen completed.",
 			source: "LinkedIn",
+			jobDescription:
+				"Work with a product team for 12 weeks.\n\nYou'll need:\n- One programming language you know well\n- Curiosity about how people use software",
+			interviewNotes:
+				"Screen: asked about a project I'm proud of and how I test my code.\nNext: two technical rounds, 45 minutes each.",
 		},
 		{
 			company: "Google",

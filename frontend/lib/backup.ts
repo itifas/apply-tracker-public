@@ -51,6 +51,8 @@ type BackupApplication = {
 	nextFollowUp: string | null;
 	notes: string | null;
 	source: string | null;
+	jobDescription: string | null;
+	interviewNotes: string | null;
 	createdAt: string;
 	updatedAt: string;
 	reminders: BackupReminder[];
@@ -112,6 +114,8 @@ export function buildBackup(data: TrackerData, now = new Date()): BackupFile {
 			nextFollowUp: app.nextFollowUp?.toISOString() ?? null,
 			notes: app.notes,
 			source: app.source,
+			jobDescription: app.jobDescription ?? null,
+			interviewNotes: app.interviewNotes ?? null,
 			createdAt: app.createdAt.toISOString(),
 			updatedAt: app.updatedAt.toISOString(),
 			reminders: remindersOf(app.id).map((reminder) => ({
@@ -166,6 +170,8 @@ const applicationSchema = z.object({
 	nextFollowUp: isoDate.nullable().default(null),
 	notes: text,
 	source: text,
+	jobDescription: text,
+	interviewNotes: text,
 	createdAt: isoDate.optional(),
 	updatedAt: isoDate.optional(),
 	reminders: z.array(reminderSchema).default([]),
@@ -245,6 +251,8 @@ export function parseBackup(input: unknown): RestorePlan {
 			nextFollowUp: app.nextFollowUp ? new Date(app.nextFollowUp) : null,
 			notes: app.notes,
 			source: app.source,
+			jobDescription: app.jobDescription ?? null,
+			interviewNotes: app.interviewNotes ?? null,
 			createdAt: app.createdAt ? new Date(app.createdAt) : now,
 			updatedAt: app.updatedAt ? new Date(app.updatedAt) : now,
 			reminders: app.reminders.map((reminder) => ({

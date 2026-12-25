@@ -93,6 +93,8 @@ function app(id: string, userId: string, company: string): Row {
 		nextFollowUp: null,
 		notes: null,
 		source: null,
+		jobDescription: null,
+		interviewNotes: null,
 		createdAt: date,
 		updatedAt: date,
 	};

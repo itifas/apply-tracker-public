@@ -18,6 +18,8 @@ export type ApplicationRecord = {
 	nextFollowUp: string | null;
 	notes: string | null;
 	source: string | null;
+	jobDescription: string | null;
+	interviewNotes: string | null;
 	createdAt: string;
 	updatedAt: string;
 };

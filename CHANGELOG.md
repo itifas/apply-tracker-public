@@ -43,6 +43,8 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Removed example-only parts that didn't do anything: notification preferences, reminder defaults, keyboard shortcuts, the sample account, the sample emails and the bell in the top bar. Settings no longer says Gmail and Google Calendar are connected. Email, and Google and Outlook calendar sync, stay marked as coming soon.
 - Every application has a timeline: when you applied, when each step was passed or rejected, and when follow-ups were done. Changes are recorded from this version on; earlier ones show without a date. The timeline is part of the backup, and older backup files still restore.
 - Server version: the update adds one table and one column and keeps all existing data. Back up before updating, as always.
+- Save the job description and interview notes with an application, so you still have them when the posting is gone. Both are in the backup and the CSV file.
+- CSV import accepts notes of up to 50,000 characters (it was 5,000), so long notes survive an export and import.
 
 ## 0.1.2 (23 November 2026)
 

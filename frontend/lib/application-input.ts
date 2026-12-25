@@ -15,6 +15,8 @@ const TEXT_FIELDS = [
 	"salary",
 	"notes",
 	"source",
+	"jobDescription",
+	"interviewNotes",
 ] as const;
 const STEP_FIELDS = ["step1Status", "step2Status", "step3Status"] as const;
 
@@ -120,6 +122,8 @@ export function parseNewApplication(body: Body): Checked<ApplicationFields> {
 			salary: null,
 			notes: null,
 			source: null,
+			jobDescription: null,
+			interviewNotes: null,
 			nextFollowUp: null,
 			step1Status: StepStatus.Pending,
 			step2Status: StepStatus.Pending,
