@@ -13,7 +13,7 @@ Everything you enter (companies, roles, contacts, notes, dates and follow-ups) i
 
 In both versions, Settings → Delete all data removes every application and follow-up at once.
 
-Because this data is never received by the author, it can't be seen, shared or recovered. Use Export in Settings to keep a copy.
+Because this data is never received by the author, it can't be seen, shared or recovered. Use Download backup in Settings to keep a copy.
 
 ## Hosting
 

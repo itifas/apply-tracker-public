@@ -471,7 +471,7 @@ body {
 
 	/* "Works ahead" tape for unfinished features. Stripes are navy on
 	   signal yellow in both themes. The stripes drift slowly (constant
-	   motion, so linear); a tape across a section settles in once. */
+	   motion, so linear). */
 	.caution-tape {
 		--tape-ink: #14202b;
 		--tape-yellow: #f2c230;
@@ -512,15 +512,6 @@ body {
 		box-shadow: 0 0 0 3px var(--tape-yellow);
 	}
 
-	.caution-tape--across {
-		width: 116%;
-		box-shadow:
-			0 1px 0 rgb(20 32 43 / 0.25),
-			0 10px 24px -12px rgb(20 32 43 / 0.45);
-		transform: rotate(-4deg);
-		animation: tape-in 420ms var(--ease-out) both;
-	}
-
 	.caution-tape--strip {
 		height: 36px;
 	}
@@ -529,8 +520,6 @@ body {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		margin-left: 8px;
-		vertical-align: middle;
 		border: 2px solid transparent;
 		border-radius: 999px;
 		padding: 0 8px;
@@ -550,20 +539,9 @@ body {
 		}
 	}
 
-	@keyframes tape-in {
-		from {
-			opacity: 0;
-			transform: rotate(-4deg) translateX(-4%) scaleX(0.97);
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.caution-tape::before {
 			animation: none;
-		}
-
-		.caution-tape--across {
-			animation: route-fade 150ms ease both;
 		}
 	}
 
