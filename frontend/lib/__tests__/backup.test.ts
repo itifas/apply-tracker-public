@@ -134,4 +134,12 @@ describe("backup file", () => {
 		const plan = parseBackup(file);
 		expect(plan.ok && plan.applications[1].finalStatus).toBe("Rejected");
 	});
+
+	it("restores anything the app can save, such as very long notes", () => {
+		const long = { ...apps[0], notes: "x".repeat(200_000), company: "c".repeat(500) };
+		const many = Array.from({ length: 150 }, (_, i) => ({ ...reminders[0], id: `r${i}` }));
+		const plan = parseBackup(JSON.parse(JSON.stringify(buildBackup([long], many))));
+		expect(plan.ok && plan.applications[0].notes?.length).toBe(200_000);
+		expect(plan.ok && plan.reminderCount).toBe(150);
+	});
 });

@@ -27,6 +27,7 @@ All notable changes to Apply Tracker. Versions match the git tags and the deskto
 - Links are safe and complete: a job link without `https://` opens the right site, only web addresses can be saved as links, contact details become an email, phone or web link only when they are one, and signing in never sends you to another site. The desktop app only opens web, email and phone links outside the app.
 - Every dialog closes with Escape, keeps Tab inside, and returns the keyboard focus to the button that opened it.
 - Applications: search, status filter and sorting stay when you open an application and come back, reload, or change a step. The list no longer disappears for a moment while it refreshes.
+- Restore is safer: a backup made by the app always restores, whatever the length of the notes (files up to 50 MB). If the browser storage is full, the change is refused with a message and the earlier data stays. Stored data that can't be read is set aside instead of overwritten.
 
 ## 0.1.2 (23 November 2026)
 

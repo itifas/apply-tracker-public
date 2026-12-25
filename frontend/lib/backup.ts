@@ -12,9 +12,13 @@ import { computeFinalStatus } from "@/lib/status/status";
 
 export const BACKUP_FORMAT = "apply-tracker-backup";
 export const BACKUP_VERSION = 1;
-/** Largest backup file accepted for restore. */
-export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
-export const MAX_BACKUP_APPLICATIONS = 5000;
+/**
+ * Largest backup file accepted for restore. It is the only limit: the app itself
+ * doesn't limit text lengths or counts, and a backup it made must always restore.
+ */
+export const MAX_BACKUP_MB = 50;
+export const MAX_BACKUP_BYTES = MAX_BACKUP_MB * 1024 * 1024;
+export const BACKUP_TOO_LARGE = `The backup file is too large (limit ${MAX_BACKUP_MB} MB).`;
 
 type BackupReminder = {
 	reminderDate: string;
@@ -102,7 +106,7 @@ export function buildBackup(
 const isoDate = z
 	.string()
 	.refine((value) => !isNaN(new Date(value).getTime()), "is not a valid date");
-const text = (max: number) => z.string().max(max).nullable().default(null);
+const text = z.string().nullable().default(null);
 
 const reminderSchema = z.object({
 	reminderDate: isoDate,
@@ -112,30 +116,30 @@ const reminderSchema = z.object({
 });
 
 const applicationSchema = z.object({
-	company: z.string().min(1).max(200),
-	roleTitle: z.string().min(1).max(200),
-	location: text(200),
-	applicationLink: text(2000),
+	company: z.string(),
+	roleTitle: z.string(),
+	location: text,
+	applicationLink: text,
 	dateApplied: isoDate,
-	contactPerson: text(200),
-	contactInfo: text(200),
-	salary: text(200),
+	contactPerson: text,
+	contactInfo: text,
+	salary: text,
 	step1Status: z.nativeEnum(StepStatus).default(StepStatus.Pending),
 	step2Status: z.nativeEnum(StepStatus).default(StepStatus.Pending),
 	step3Status: z.nativeEnum(StepStatus).default(StepStatus.Pending),
 	nextFollowUp: isoDate.nullable().default(null),
-	notes: text(5000),
-	source: text(200),
+	notes: text,
+	source: text,
 	createdAt: isoDate.optional(),
 	updatedAt: isoDate.optional(),
-	reminders: z.array(reminderSchema).max(100).default([]),
+	reminders: z.array(reminderSchema).default([]),
 });
 
 const backupSchema = z.object({
 	format: z.literal(BACKUP_FORMAT),
 	version: z.literal(BACKUP_VERSION),
 	exportedAt: isoDate.optional(),
-	applications: z.array(applicationSchema).max(MAX_BACKUP_APPLICATIONS),
+	applications: z.array(applicationSchema),
 });
 
 /** An application ready to save, without ids (the store makes new ones). */
