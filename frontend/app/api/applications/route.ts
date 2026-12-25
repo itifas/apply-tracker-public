@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { StepStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { toApplicationRecord } from "@/lib/mappers";
 import { computeFinalStatus } from "@/lib/status/status";
 import { getCurrentUserId } from "@/lib/auth/server";
-import { LINK_ERROR, linkToStore } from "@/lib/links";
+import { parseNewApplication, readBody } from "@/lib/application-input";
 
 export const dynamic = "force-dynamic";
 
@@ -65,43 +64,16 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const body = await request.json();
-
-	const applicationLink = linkToStore(body.applicationLink);
-	if (applicationLink === undefined) {
-		return NextResponse.json({ error: LINK_ERROR }, { status: 400 });
+	const input = parseNewApplication(await readBody(request));
+	if (!input.ok) {
+		return NextResponse.json({ error: input.error }, { status: 400 });
 	}
-
-	const dateApplied = new Date(body.dateApplied);
-	const step1Status = (body.step1Status as StepStatus) ?? StepStatus.Pending;
-	const step2Status = (body.step2Status as StepStatus) ?? StepStatus.Pending;
-	const step3Status = (body.step3Status as StepStatus) ?? StepStatus.Pending;
-
-	const finalStatus = computeFinalStatus({
-		step1Status,
-		step2Status,
-		step3Status,
-		dateApplied,
-	});
 
 	const created = await prisma.application.create({
 		data: {
+			...input.data,
 			userId,
-			company: body.company,
-			roleTitle: body.roleTitle,
-			location: body.location || null,
-			applicationLink,
-			dateApplied,
-			contactPerson: body.contactPerson || null,
-			contactInfo: body.contactInfo || null,
-			salary: body.salary || null,
-			step1Status,
-			step2Status,
-			step3Status,
-			finalStatus,
-			nextFollowUp: body.nextFollowUp ? new Date(body.nextFollowUp) : null,
-			notes: body.notes || null,
-			source: body.source || null,
+			finalStatus: computeFinalStatus(input.data),
 		},
 	});
 

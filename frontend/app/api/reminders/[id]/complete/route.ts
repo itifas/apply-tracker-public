@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { readBody } from "@/lib/application-input";
 import { getCurrentUserId } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export async function PATCH(
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const body = await request.json();
+	const body = await readBody(request);
 	const reminder = await prisma.reminder.findFirst({
 		where: { id: params.id, application: { userId } },
 		select: { id: true },
@@ -24,7 +25,7 @@ export async function PATCH(
 
 	const updated = await prisma.reminder.update({
 		where: { id: reminder.id },
-		data: { completed: body.completed ?? true },
+		data: { completed: body.completed === undefined ? true : Boolean(body.completed) },
 	});
 
 	return NextResponse.json({
