@@ -1,5 +1,5 @@
 import { Application, Reminder } from "@prisma/client";
-import { getDaysSinceApply } from "./status/status";
+import { computeFinalStatus, getDaysSinceApply } from "./status/status";
 import { ApplicationRecord, ReminderRecord } from "@/types/application";
 
 export function toApplicationRecord(
@@ -17,7 +17,7 @@ export function toApplicationRecord(
 		step1Status: application.step1Status,
 		step2Status: application.step2Status,
 		step3Status: application.step3Status,
-		finalStatus: application.finalStatus,
+		finalStatus: computeFinalStatus(application),
 		notes: application.notes,
 		source: application.source,
 		daysSinceApply: getDaysSinceApply(application.dateApplied),
@@ -30,7 +30,10 @@ export function toApplicationRecord(
 
 export function toReminderRecord(reminder: Reminder): ReminderRecord {
 	return {
-		...reminder,
+		id: reminder.id,
+		applicationId: reminder.applicationId,
+		reminderType: reminder.reminderType,
+		completed: reminder.completed,
 		reminderDate: reminder.reminderDate.toISOString(),
 		createdAt: reminder.createdAt.toISOString(),
 	};

@@ -1,7 +1,11 @@
 import { Application, FinalStatus, ReminderType } from "@prisma/client";
 import { format } from "date-fns";
 import { toCSV, UTF8_BOM } from "@/lib/csv";
-import { computeFinalStatus, getDaysSinceApply } from "@/lib/status/status";
+import {
+	computeFinalStatus,
+	getDaysSinceApply,
+	withCurrentStatus,
+} from "@/lib/status/status";
 
 // Shared by the API routes and the browser demo so both return the same data.
 
@@ -64,11 +68,12 @@ type UpcomingReminder = {
 	application: { company: string; roleTitle: string };
 };
 
-// `applications` must be sorted by dateApplied ascending.
+// `savedApplications` must be sorted by dateApplied ascending.
 export function buildDashboardSummary(
-	applications: Application[],
+	savedApplications: Application[],
 	upcomingReminders: UpcomingReminder[],
 ) {
+	const applications = savedApplications.map(withCurrentStatus);
 	const countStatus = (status: FinalStatus) =>
 		applications.filter((item) => item.finalStatus === status).length;
 

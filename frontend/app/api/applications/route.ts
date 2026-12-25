@@ -43,7 +43,6 @@ export async function GET(request: NextRequest) {
 						],
 					}
 				: {}),
-			...(status !== "all" ? { finalStatus: status as never } : {}),
 		},
 		orderBy: {
 			[sortableFields.includes(sortBy ?? "dateApplied")
@@ -52,7 +51,12 @@ export async function GET(request: NextRequest) {
 		},
 	});
 
-	return NextResponse.json(applications.map(toApplicationRecord));
+	// Filtered here, not in the database: the status depends on today's date.
+	return NextResponse.json(
+		applications
+			.map(toApplicationRecord)
+			.filter((app) => status === "all" || app.finalStatus === status),
+	);
 }
 
 export async function POST(request: NextRequest) {

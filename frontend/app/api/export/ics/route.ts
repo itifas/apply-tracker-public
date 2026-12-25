@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { buildReminderICS } from "@/services/calendar/ics";
+import { withCurrentStatus } from "@/lib/status/status";
 import { getCurrentUserId } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,12 @@ export async function GET() {
 		orderBy: { reminderDate: "asc" },
 	});
 
-	const ics = buildReminderICS(reminders);
+	const ics = buildReminderICS(
+		reminders.map((reminder) => ({
+			...reminder,
+			application: withCurrentStatus(reminder.application),
+		})),
+	);
 
 	return new NextResponse(ics, {
 		status: 200,
