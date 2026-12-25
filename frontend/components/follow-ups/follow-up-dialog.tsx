@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/styles";
 import { REMINDER_LABELS } from "@/lib/labels";
 import { errorText, send } from "@/lib/send";
+import { dayKey } from "@/lib/utils/date";
 import type { FollowUp } from "@/types/application";
 
 /** Adds a follow-up, or edits the given one. */
@@ -92,7 +93,7 @@ export function FollowUpDialog({
 							type="date"
 							required
 							data-initial-focus
-							defaultValue={followUp?.reminderDate.slice(0, 10) ?? todayInput()}
+							defaultValue={followUp ? dayKey(followUp.reminderDate) : todayInput()}
 							className={field}
 						/>
 					</label>

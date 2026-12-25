@@ -1,7 +1,7 @@
 import { ReminderType, type Application, type Reminder } from "@prisma/client";
-import { addDays, differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 import { withCurrentStatus } from "@/lib/status/status";
-import { toDay } from "@/lib/utils/date";
+import { addDaysUTC, dayKey, toDay } from "@/lib/utils/date";
 
 // When to follow up, in days after applying.
 const USUAL_FOLLOW_UPS = [
@@ -27,7 +27,7 @@ export function missingFollowUps(
 			`${item.applicationId}-${item.reminderType}`,
 		]),
 	);
-	const today = now.toISOString().slice(0, 10);
+	const today = format(now, "yyyy-MM-dd");
 
 	return applications
 		.map((application) => withCurrentStatus(application))
@@ -38,7 +38,7 @@ export function missingFollowUps(
 			USUAL_FOLLOW_UPS.map(({ reminderType, days }) => ({
 				id: `${app.id}-${reminderType}`,
 				applicationId: app.id,
-				reminderDate: addDays(app.dateApplied, days),
+				reminderDate: addDaysUTC(app.dateApplied, days),
 				reminderType,
 				completed: false,
 				completedAt: null,
@@ -46,8 +46,7 @@ export function missingFollowUps(
 		)
 		.filter(
 			(item) =>
-				!known.has(item.id) &&
-				item.reminderDate.toISOString().slice(0, 10) >= today,
+				!known.has(item.id) && dayKey(item.reminderDate) >= today,
 		);
 }
 
